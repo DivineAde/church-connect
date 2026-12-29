@@ -1,0 +1,180 @@
+'use client';
+
+import { Button } from '@churchconnect/ui';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { type ReactNode, useState, useSyncExternalStore } from 'react';
+import { api } from '@/lib/api';
+import { AuthForm } from './auth-form';
+import { fields, schemas } from './schemas';
+
+const link =
+  'inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4';
+
+async function post(path: string, body: unknown) {
+  return (await api.request(path, { method: 'POST', body, skipRefresh: true })).message;
+}
+
+/** The emailed token sits after "#", so it never reaches a server log. */
+function useHashToken() {
+  return useSyncExternalStore(
+    (notify) => {
+      window.addEventListener('hashchange', notify);
+      return () => window.removeEventListener('hashchange', notify);
+    },
+    () => new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '',
+    () => null,
+  );
+}
+
+function Screen({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-5">
+      <h1 className="text-3xl font-bold">{title}</h1>
+      {children}
+    </div>
+  );
+}
+
+export function LoginScreen() {
+  const router = useRouter();
+  const client = useQueryClient();
+  return (
+    <Screen title="Sign in">
+      <AuthForm
+        schema={schemas.login}
+        fields={[fields.email, fields.password]}
+        action="Sign in"
+        pending="Signing in"
+        submit={(v) => post('/auth/login', v)}
+        onDone={() => {
+          client.clear();
+          // Return to a check-in that was interrupted by signing in.
+          const next = sessionStorage.getItem('next');
+          sessionStorage.removeItem('next');
+          router.replace(next?.startsWith('/check-in#') ? next : '/dashboard');
+        }}
+      />
+      <p className="flex flex-wrap justify-between gap-x-4">
+        <Link href="/forgot-password" className={link}>
+          Forgot your password?
+        </Link>
+        <Link href="/register" className={link}>
+          Create an account
+        </Link>
+      </p>
+    </Screen>
+  );
+}
+
+export function RegisterScreen() {
+  const [sent, setSent] = useState('');
+  return (
+    <Screen title={sent ? 'Check your email' : 'Create an account'}>
+      {sent ? (
+        <p role="status" className="leading-relaxed">
+          {sent}
+        </p>
+      ) : (
+        <AuthForm
+          schema={schemas.register}
+          fields={[fields.name, fields.email, fields.newPassword]}
+          action="Create account"
+          pending="Creating account"
+          submit={(v) => post('/auth/register', v)}
+          onDone={setSent}
+        />
+      )}
+      <p className="text-muted">
+        By registering you accept the{' '}
+        <Link href="/privacy" className="text-brand underline">
+          privacy notice
+        </Link>
+        .
+      </p>
+      <Link href="/login" className={link}>
+        Back to sign in
+      </Link>
+    </Screen>
+  );
+}
+
+export function ForgotScreen() {
+  return (
+    <Screen title="Forgot your password?">
+      <AuthForm
+        schema={schemas.email}
+        fields={[fields.email]}
+        action="Send reset link"
+        pending="Sending"
+        submit={(v) => post('/auth/forgot-password', v)}
+      />
+      <Link href="/login" className={link}>
+        Back to sign in
+      </Link>
+    </Screen>
+  );
+}
+
+export function ResetScreen() {
+  const token = useHashToken();
+  const [done, setDone] = useState('');
+  return (
+    <Screen title="Choose a new password">
+      {done ? (
+        <p role="status">{done}</p>
+      ) : token === '' ? (
+        <p>This page needs the link from your reset email.</p>
+      ) : (
+        <AuthForm
+          schema={schemas.reset}
+          fields={[fields.newPassword]}
+          action="Change password"
+          pending="Changing password"
+          submit={(v) => post('/auth/reset-password', { ...v, token })}
+          onDone={setDone}
+        />
+      )}
+      <Link href={done ? '/login' : '/forgot-password'} className={link}>
+        {done ? 'Sign in' : 'Request a new link'}
+      </Link>
+    </Screen>
+  );
+}
+
+export function VerifyScreen() {
+  const token = useHashToken();
+  // A button, not an automatic call: mail scanners that open links must not use up the token.
+  const verify = useMutation({ mutationFn: () => post('/auth/verify-email', { token }) });
+  return (
+    <Screen title="Verify your email">
+      {verify.isSuccess ? (
+        <p role="status">{verify.data}</p>
+      ) : token === '' ? (
+        <p>This page needs the link from your verification email.</p>
+      ) : (
+        <Button disabled={!token || verify.isPending} onClick={() => verify.mutate()}>
+          {verify.isPending ? 'Verifying' : 'Verify my email'}
+        </Button>
+      )}
+      {verify.isError && (
+        <p role="alert" className="text-danger">
+          {verify.error.message}
+        </p>
+      )}
+      {(verify.isError || token === '') && (
+        <AuthForm
+          schema={schemas.email}
+          fields={[fields.email]}
+          action="Send a new link"
+          pending="Sending"
+          submit={(v) => post('/auth/resend-verification', v)}
+        />
+      )}
+      <Link href="/login" className={link}>
+        Go to sign in
+      </Link>
+    </Screen>
+  );
+}

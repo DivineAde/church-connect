@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": ["NODE_ENV"],
+  "tasks": {
+    "db:generate": {
+      "inputs": ["prisma/**", "prisma.config.ts"],
+      "outputs": ["src/generated/**"]
+    },
+    "build": {
+      "dependsOn": ["^build", "db:generate"],
+      "env": ["NEXT_PUBLIC_*", "API_ORIGIN", "PROXY_SECRET"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "lint": { "dependsOn": ["^build", "db:generate"] },
+    "typecheck": { "dependsOn": ["^build", "db:generate"] },
+    "test": { "dependsOn": ["^build", "db:generate"] },
+    "test:e2e": {
+      "dependsOn": ["^build", "db:generate"],
+      "cache": false,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DIRECT_URL",
+        "FRONTEND_URL",
+        "API_PUBLIC_URL",
+        "JWT_ACCESS_SECRET",
+        "CSRF_SECRET"
+      ]
+    },
+    "dev": { "dependsOn": ["^build", "db:generate"], "cache": false, "persistent": true }
+  }
+}

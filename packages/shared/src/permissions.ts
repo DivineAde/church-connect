@@ -1,0 +1,88 @@
+export const ROLES = [
+  'SUPER_ADMIN',
+  'PASTOR',
+  'CHURCH_ADMIN',
+  'DEPARTMENT_LEADER',
+  'FOLLOW_UP_OFFICER',
+  'PRAYER_TEAM_MEMBER',
+  'COUNSELLOR',
+  'WELFARE_OFFICER',
+  'USHER',
+  'VOLUNTEER',
+  'MEMBER',
+] as const;
+export type Role = (typeof ROLES)[number];
+
+export const PERMISSIONS = [
+  'members.read',
+  'members.create',
+  'members.update',
+  'members.delete',
+  'attendance.read',
+  'attendance.create',
+  'events.manage',
+  'departments.manage',
+  'departments.lead',
+  'visitors.create',
+  'visitors.follow_up',
+  'visitors.manage',
+  'announcements.manage',
+  'prayer_requests.read',
+  'prayer_requests.assign',
+  'counselling.manage',
+  'counselling.assign',
+  'welfare.manage',
+  'welfare.approve',
+  'volunteers.manage',
+  'reports.read',
+  'users.manage',
+  'settings.manage',
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+/**
+ * Least privilege. Resource limits (own department, assigned cases) are enforced by each module.
+ * Pastoral and welfare access is deliberately not implied by administrative roles.
+ */
+export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
+  SUPER_ADMIN: PERMISSIONS,
+  PASTOR: [
+    'members.read',
+    'attendance.read',
+    'reports.read',
+    'visitors.follow_up',
+    'announcements.manage',
+    'prayer_requests.read',
+    'prayer_requests.assign',
+    'counselling.manage',
+    'counselling.assign',
+    'welfare.approve',
+  ],
+  CHURCH_ADMIN: [
+    'members.read',
+    'members.create',
+    'members.update',
+    'members.delete',
+    'attendance.read',
+    'attendance.create',
+    'events.manage',
+    'departments.manage',
+    'departments.lead',
+    'visitors.create',
+    'visitors.follow_up',
+    'visitors.manage',
+    'announcements.manage',
+    'volunteers.manage',
+    'reports.read',
+    'users.manage',
+    'settings.manage',
+  ],
+  DEPARTMENT_LEADER: ['departments.lead'],
+  FOLLOW_UP_OFFICER: ['visitors.create', 'visitors.follow_up'],
+  PRAYER_TEAM_MEMBER: ['prayer_requests.read'],
+  COUNSELLOR: ['counselling.manage'],
+  WELFARE_OFFICER: ['welfare.manage'],
+  USHER: ['attendance.create', 'visitors.create'],
+  VOLUNTEER: [],
+  MEMBER: [],
+};

@@ -1,0 +1,19 @@
+{
+  "name": "@churchconnect/types",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "lint": "eslint src",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@churchconnect/eslint-config": "workspace:*",
+    "@churchconnect/typescript-config": "workspace:*",
+    "eslint": "^9.39.0",
+    "typescript": "~5.9.3"
+  }
+}

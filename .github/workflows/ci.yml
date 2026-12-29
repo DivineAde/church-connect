@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      FRONTEND_URL: http://localhost:3000
+      API_PUBLIC_URL: http://localhost:4000
+      JWT_ACCESS_SECRET: ci-only-access-secret-not-for-production
+      CSRF_SECRET: ci-only-csrf-secret-never-use-in-production
+      # The same shape as production: the browser reaches the API through the web app.
+      NEXT_PUBLIC_API_URL: /api/v1
+      API_ORIGIN: http://localhost:4000
+      PROXY_SECRET: ci-only-proxy-secret-of-at-least-32-characters
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      SEED_ADMIN_EMAIL: admin@ci.test
+      SEED_ADMIN_PASSWORD: ci-only-admin-passphrase
+      E2E_ADMIN_EMAIL: admin@ci.test
+      E2E_ADMIN_PASSWORD: ci-only-admin-passphrase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @churchconnect/api prisma:migrate:deploy
+      # Fails if the migrations and schema.prisma disagree.
+      - run: pnpm --filter @churchconnect/api exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - run: pnpm --filter @churchconnect/api prisma:seed
+      - run: pnpm test:e2e
+      - run: pnpm build
+      # Real browser journeys and accessibility checks against the built apps.
+      - run: pnpm --filter @churchconnect/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @churchconnect/web e2e
+      - run: pnpm audit --prod --audit-level=high

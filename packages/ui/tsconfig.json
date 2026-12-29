@@ -1,0 +1,10 @@
+{
+  "extends": "@churchconnect/typescript-config/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": ["dom", "ES2022"]
+  },
+  "include": ["src"]
+}

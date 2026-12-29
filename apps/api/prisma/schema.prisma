@@ -1,0 +1,724 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Tenant root. Every business record added later carries a churchId.
+model Church {
+  id        String          @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String          @unique
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @db.Timestamptz(3)
+  settings  ChurchSettings?
+  users     User[]
+  members       Member[]
+  visitors      Visitor[]
+  departments   Department[]
+  sessions      ServiceSession[]
+  events        Event[]
+  announcements Announcement[]
+
+  @@map("churches")
+}
+
+model ChurchSettings {
+  id        String   @id @default(uuid()) @db.Uuid
+  churchId  String   @unique @db.Uuid
+  church    Church   @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  timezone  String   @default("Africa/Lagos")
+  email     String?
+  phone     String?
+  address   String?
+  welcome   String?
+  about     String?
+  accent    String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("church_settings")
+}
+
+enum UserStatus {
+  ACTIVE
+  DEACTIVATED
+}
+
+enum TokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+enum EmailStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  churchId        String           @db.Uuid
+  church          Church           @relation(fields: [churchId], references: [id])
+  email           String           @unique
+  name            String
+  passwordHash    String
+  status          UserStatus       @default(ACTIVE)
+  emailVerifiedAt DateTime?        @db.Timestamptz(3)
+  failedLogins    Int              @default(0)
+  lockedUntil     DateTime?        @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  roles           UserRole[]
+  sessions        RefreshSession[]
+  tokens          AccountToken[]
+  member          Member?
+
+  @@index([churchId, createdAt])
+  @@map("users")
+}
+
+/// Role to permission mapping lives in @churchconnect/shared, so it is versioned with the code.
+model UserRole {
+  userId String @db.Uuid
+  role   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@map("user_roles")
+}
+
+model RefreshSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String
+  previousHash String?
+  rotatedAt    DateTime? @db.Timestamptz(3)
+  expiresAt    DateTime  @db.Timestamptz(3)
+  revokedAt    DateTime? @db.Timestamptz(3)
+  userAgent    String?
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  lastUsedAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("refresh_sessions")
+}
+
+model AccountToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      TokenType
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, type])
+  @@map("account_tokens")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  churchId  String?  @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String
+  targetId  String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([churchId, createdAt])
+  @@index([targetId])
+  @@map("audit_logs")
+}
+
+/// Transactional outbox: written with the change that caused it, delivered by a worker.
+model EmailDelivery {
+  id            String      @id @default(uuid()) @db.Uuid
+  to            String
+  subject       String
+  body          String
+  status        EmailStatus @default(PENDING)
+  attempts      Int         @default(0)
+  nextAttemptAt DateTime    @default(now()) @db.Timestamptz(3)
+  sentAt        DateTime?   @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+  @@map("email_deliveries")
+}
+
+enum MemberStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  TRANSFERRED
+  ARCHIVED
+}
+
+enum Gender {
+  FEMALE
+  MALE
+}
+
+enum VisitorStatus {
+  NEW
+  CONTACT_PENDING
+  CONTACTED
+  FOLLOW_UP_SCHEDULED
+  INTERESTED
+  CONVERTED
+  CLOSED
+}
+
+enum ContactMethod {
+  CALL
+  VISIT
+  MESSAGE
+  EMAIL
+  NOTE
+}
+
+enum SessionKind {
+  SUNDAY
+  MIDWEEK
+  SPECIAL
+  EVENT
+  DEPARTMENT
+}
+
+enum CheckInMethod {
+  MANUAL
+  QR
+}
+
+enum EventCategory {
+  SERVICE
+  CONFERENCE
+  CRUSADE
+  RETREAT
+  SEMINAR
+  YOUTH
+  TRAINING
+  OUTREACH
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+model Member {
+  id           String                 @id @default(uuid()) @db.Uuid
+  churchId     String                 @db.Uuid
+  church       Church                 @relation(fields: [churchId], references: [id])
+  userId       String?                @unique @db.Uuid
+  user         User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  number       String
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String?
+  gender       Gender?
+  dateOfBirth  DateTime?              @db.Date
+  address      String?
+  status       MemberStatus           @default(ACTIVE)
+  joinedAt     DateTime?              @db.Date
+  createdAt    DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime               @updatedAt @db.Timestamptz(3)
+  history      MembershipHistory[]
+  departments  DepartmentMembership[]
+  attendance   AttendanceRecord[]
+
+  @@unique([churchId, number])
+  @@index([churchId, status])
+  @@index([churchId, lastName])
+  @@index([email])
+  @@index([phone])
+  @@map("members")
+}
+
+model MembershipHistory {
+  id         String        @id @default(uuid()) @db.Uuid
+  memberId   String        @db.Uuid
+  member     Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  fromStatus MemberStatus?
+  toStatus   MemberStatus
+  actorId    String        @db.Uuid
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([memberId])
+  @@map("membership_history")
+}
+
+model Visitor {
+  id             String            @id @default(uuid()) @db.Uuid
+  churchId       String            @db.Uuid
+  church         Church            @relation(fields: [churchId], references: [id])
+  firstName      String
+  lastName       String
+  phone          String?
+  email          String?
+  firstVisit     DateTime          @db.Date
+  service        String?
+  consent        Boolean
+  status         VisitorStatus     @default(NEW)
+  assignedToId   String?           @db.Uuid
+  nextFollowUpAt DateTime?         @db.Timestamptz(3)
+  memberId       String?           @db.Uuid
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
+  followUps      VisitorFollowUp[]
+  attendance     AttendanceRecord[]
+
+  @@index([churchId, status])
+  @@index([churchId, assignedToId])
+  @@index([phone])
+  @@map("visitors")
+}
+
+model VisitorFollowUp {
+  id        String        @id @default(uuid()) @db.Uuid
+  visitorId String        @db.Uuid
+  visitor   Visitor       @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  authorId  String        @db.Uuid
+  method    ContactMethod
+  note      String
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([visitorId])
+  @@map("visitor_follow_ups")
+}
+
+model Department {
+  id            String                 @id @default(uuid()) @db.Uuid
+  churchId      String                 @db.Uuid
+  church        Church                 @relation(fields: [churchId], references: [id])
+  name          String
+  description   String?
+  createdAt     DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @db.Timestamptz(3)
+  members       DepartmentMembership[]
+  sessions      ServiceSession[]
+  announcements Announcement[]
+
+  @@unique([churchId, name])
+  @@map("departments")
+}
+
+model DepartmentMembership {
+  departmentId String     @db.Uuid
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  memberId     String     @db.Uuid
+  member       Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  isLeader     Boolean    @default(false)
+  joinedAt     DateTime   @default(now()) @db.Timestamptz(3)
+  leftAt       DateTime?  @db.Timestamptz(3)
+
+  @@id([departmentId, memberId])
+  @@index([memberId])
+  @@map("department_memberships")
+}
+
+model ServiceSession {
+  id           String             @id @default(uuid()) @db.Uuid
+  churchId     String             @db.Uuid
+  church       Church             @relation(fields: [churchId], references: [id])
+  title        String
+  kind         SessionKind
+  startsAt     DateTime           @db.Timestamptz(3)
+  departmentId String?            @db.Uuid
+  department   Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  eventId      String?            @db.Uuid
+  event        Event?             @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  checkInCode  String             @unique
+  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
+  records      AttendanceRecord[]
+
+  @@index([churchId, startsAt])
+  @@map("service_sessions")
+}
+
+model AttendanceRecord {
+  id           String         @id @default(uuid()) @db.Uuid
+  sessionId    String         @db.Uuid
+  session      ServiceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  memberId     String?        @db.Uuid
+  member       Member?        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  visitorId    String?        @db.Uuid
+  visitor      Visitor?       @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  method       CheckInMethod
+  recordedById String         @db.Uuid
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@unique([sessionId, memberId])
+  @@unique([sessionId, visitorId])
+  @@index([memberId])
+  @@map("attendance_records")
+}
+
+model Event {
+  id            String              @id @default(uuid()) @db.Uuid
+  churchId      String              @db.Uuid
+  church        Church              @relation(fields: [churchId], references: [id])
+  title         String
+  description   String
+  category      EventCategory
+  location      String
+  startsAt      DateTime            @db.Timestamptz(3)
+  endsAt        DateTime            @db.Timestamptz(3)
+  capacity      Int?
+  status        EventStatus         @default(DRAFT)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime            @updatedAt @db.Timestamptz(3)
+  registrations EventRegistration[]
+  sessions      ServiceSession[]
+
+  @@index([churchId, startsAt])
+  @@map("events")
+}
+
+model EventRegistration {
+  eventId    String    @db.Uuid
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId     String    @db.Uuid
+  remindedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@id([eventId, userId])
+  @@index([userId])
+  @@map("event_registrations")
+}
+
+model Announcement {
+  id           String             @id @default(uuid()) @db.Uuid
+  churchId     String             @db.Uuid
+  church       Church             @relation(fields: [churchId], references: [id])
+  departmentId String?            @db.Uuid
+  department   Department?        @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  title        String
+  body         String
+  authorId     String             @db.Uuid
+  publishAt    DateTime?          @db.Timestamptz(3)
+  expiresAt    DateTime?          @db.Timestamptz(3)
+  sendEmail    Boolean            @default(false)
+  isPublic     Boolean            @default(false)
+  emailedAt    DateTime?          @db.Timestamptz(3)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @db.Timestamptz(3)
+  reads        AnnouncementRead[]
+
+  @@index([churchId, publishAt])
+  @@map("announcements")
+}
+
+model AnnouncementRead {
+  announcementId String       @db.Uuid
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String       @db.Uuid
+  readAt         DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@id([announcementId, userId])
+  @@map("announcement_reads")
+}
+
+enum PrayerCategory {
+  FAMILY
+  HEALTH
+  FINANCIAL
+  CAREER
+  EDUCATION
+  SPIRITUAL_GROWTH
+  RELATIONSHIPS
+  THANKSGIVING
+  OTHER
+}
+
+enum PrayerStatus {
+  PENDING
+  ACKNOWLEDGED
+  PRAYING
+  COMPLETED
+}
+
+enum PrayerVisibility {
+  PRAYER_TEAM
+  PRIVATE
+}
+
+enum CounsellingCategory {
+  MARRIAGE
+  RELATIONSHIPS
+  FAMILY
+  PERSONAL
+  SPIRITUAL_GUIDANCE
+  CAREER_GUIDANCE
+  YOUTH
+  OTHER
+}
+
+enum CounsellingStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum CounsellingMode {
+  IN_PERSON
+  ONLINE
+}
+
+/// Confidential. submitterId is never returned for an anonymous request.
+model PrayerRequest {
+  id            String           @id @default(uuid()) @db.Uuid
+  churchId      String           @db.Uuid
+  submitterId   String?          @db.Uuid
+  anonymous     Boolean          @default(false)
+  contactName   String?
+  contactDetail String?
+  title         String
+  description   String
+  category      PrayerCategory
+  visibility    PrayerVisibility @default(PRIVATE)
+  status        PrayerStatus     @default(PENDING)
+  assignedToId  String?          @db.Uuid
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@index([churchId, status])
+  @@index([submitterId])
+  @@index([assignedToId])
+  @@map("prayer_requests")
+}
+
+/// Confidential. Holds the appointment, never session notes.
+model CounsellingRequest {
+  id             String              @id @default(uuid()) @db.Uuid
+  churchId       String              @db.Uuid
+  requesterId    String              @db.Uuid
+  category       CounsellingCategory
+  reason         String
+  mode           CounsellingMode
+  preferredAt    DateTime            @db.Timestamptz(3)
+  alternativeAt  DateTime?           @db.Timestamptz(3)
+  status         CounsellingStatus   @default(PENDING)
+  counsellorId   String?             @db.Uuid
+  scheduledAt    DateTime?           @db.Timestamptz(3)
+  venue          String?
+  reminderSentAt DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@index([churchId, status])
+  @@index([requesterId])
+  @@index([counsellorId, scheduledAt])
+  @@map("counselling_requests")
+}
+
+enum WelfareType {
+  FOOD
+  EDUCATION
+  MEDICAL
+  FINANCIAL
+  EMERGENCY
+  HOME_VISIT
+  HOSPITAL_VISIT
+}
+
+enum WelfareStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  VERIFIED
+  APPROVED
+  REJECTED
+  IN_PROGRESS
+  FULFILLED
+  CLOSED
+}
+
+enum VolunteerStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  INACTIVE
+}
+
+enum ShiftStatus {
+  SIGNED_UP
+  ATTENDED
+  ABSENT
+}
+
+/// Confidential.
+model WelfareRequest {
+  id           String        @id @default(uuid()) @db.Uuid
+  churchId     String        @db.Uuid
+  requesterId  String?       @db.Uuid
+  contactName  String
+  contactPhone String
+  type         WelfareType
+  details      String
+  status       WelfareStatus @default(SUBMITTED)
+  officerId    String?       @db.Uuid
+  redactedAt   DateTime?     @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+  notes        WelfareNote[]
+
+  @@index([churchId, status])
+  @@index([requesterId])
+  @@index([officerId])
+  @@map("welfare_requests")
+}
+
+/// Internal: never returned to the person who asked for help.
+model WelfareNote {
+  id        String         @id @default(uuid()) @db.Uuid
+  requestId String         @db.Uuid
+  request   WelfareRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  authorId  String         @db.Uuid
+  body      String
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([requestId])
+  @@map("welfare_notes")
+}
+
+model VolunteerProfile {
+  userId       String          @id @db.Uuid
+  churchId     String          @db.Uuid
+  phone        String
+  skills       String
+  interests    String?
+  availability String
+  status       VolunteerStatus @default(PENDING)
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([churchId, status])
+  @@map("volunteer_profiles")
+}
+
+model Opportunity {
+  id           String    @id @default(uuid()) @db.Uuid
+  churchId     String    @db.Uuid
+  departmentId String?   @db.Uuid
+  title        String
+  description  String
+  location     String
+  startsAt     DateTime  @db.Timestamptz(3)
+  endsAt       DateTime  @db.Timestamptz(3)
+  places       Int?
+  cancelledAt  DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  shifts       Shift[]
+
+  @@index([churchId, startsAt])
+  @@map("volunteer_opportunities")
+}
+
+/// One volunteer's place on one opportunity, and what came of it.
+model Shift {
+  id             String      @id @default(uuid()) @db.Uuid
+  opportunityId  String      @db.Uuid
+  opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  userId         String      @db.Uuid
+  status         ShiftStatus @default(SIGNED_UP)
+  minutes        Int         @default(0)
+  reminderSentAt DateTime?   @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@unique([opportunityId, userId])
+  @@index([userId])
+  @@map("volunteer_shifts")
+}
+
+enum NotificationCategory {
+  ANNOUNCEMENTS
+  EVENTS
+  FOLLOW_UP
+  PASTORAL
+  WELFARE
+  VOLUNTEERING
+}
+
+/// In-app copy of a notice. Text is generic: never pastoral or welfare details.
+model Notification {
+  id        String               @id @default(uuid()) @db.Uuid
+  userId    String               @db.Uuid
+  category  NotificationCategory
+  title     String
+  path      String
+  readAt    DateTime?            @db.Timestamptz(3)
+  createdAt DateTime             @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+/// A row exists only where someone changed the default, which is to email.
+model NotificationPreference {
+  userId   String               @db.Uuid
+  category NotificationCategory
+  email    Boolean
+
+  @@id([userId, category])
+  @@map("notification_preferences")
+}
+
+enum ContentKind {
+  SERVICE
+  LEADER
+  SERMON
+  OUTREACH
+}
+
+/// Lists the church writes about itself for its public pages.
+model ContentItem {
+  id        String      @id @default(uuid()) @db.Uuid
+  churchId  String      @db.Uuid
+  kind      ContentKind
+  title     String
+  subtitle  String?
+  body      String?
+  url       String?
+  position  Int         @default(0)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([churchId, kind, position])
+  @@map("content_items")
+}
+
+enum FilePurpose {
+  MEMBER_PHOTO
+  EVENT_IMAGE
+  ANNOUNCEMENT_ATTACHMENT
+  WELFARE_DOCUMENT
+  CHURCH_LOGO
+}
+
+model FileAsset {
+  id           String      @id @default(uuid()) @db.Uuid
+  churchId     String      @db.Uuid
+  purpose      FilePurpose
+  ownerId      String      @db.Uuid
+  name         String
+  mime         String
+  size         Int
+  key          String      @unique
+  uploadedById String      @db.Uuid
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([churchId, purpose, ownerId])
+  @@map("file_assets")
+}
