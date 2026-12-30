@@ -4,12 +4,15 @@ import { Badge, Button } from '@churchconnect/ui';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import {
+  Avatar,
   Confirm,
   FormButton,
   Loaded,
   Page,
-  Row,
-  Rows,
+  Panel,
+  Split,
+  Switch,
+  Table,
   useAction,
   useGet,
 } from '@/features/admin/kit';
@@ -33,6 +36,8 @@ export default function DepartmentPage() {
   return (
     <Page
       title={department?.name ?? 'Department'}
+      back={['/dashboard/departments', 'Departments']}
+      description={department?.description}
       actions={
         manage &&
         department && (
@@ -46,72 +51,78 @@ export default function DepartmentPage() {
         )
       }
     >
-      <MemberPicker
-        label="Add a member"
-        action="Add"
-        onPick={(memberId) =>
-          action.mutate({
-            method: 'POST',
-            path: `/departments/${id}/members`,
-            body: { memberId, isLeader: asLeader },
-          })
+      <Split
+        aside={
+          <Panel title="Add to the team">
+            <div className="grid gap-3">
+              <MemberPicker
+                label="Add a member"
+                action="Add"
+                onPick={(memberId) =>
+                  action.mutate({
+                    method: 'POST',
+                    path: `/departments/${id}/members`,
+                    body: { memberId, isLeader: asLeader },
+                  })
+                }
+              />
+              {manage && (
+                <Switch label="Add as a leader" checked={asLeader} onChange={setAsLeader} />
+              )}
+            </div>
+          </Panel>
         }
-      />
-      {manage && (
-        <label className="flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            className="size-5 accent-brand"
-            checked={asLeader}
-            onChange={(e) => setAsLeader(e.target.checked)}
-          />
-          Add as a leader
-        </label>
-      )}
-      <Loaded query={members} empty="No one is in this department yet.">
-        {(list) => (
-          <Rows>
-            {list.map((m) => (
-              <Row key={m.memberId}>
-                <div>
-                  <p className="font-semibold">
-                    {m.name} {m.isLeader && <Badge tone="ok">Leader</Badge>}
-                  </p>
-                  <p className="text-sm text-muted">{m.phone}</p>
-                </div>
-                <div className="flex gap-2">
-                  {manage && (
-                    <Button
-                      variant="secondary"
-                      onClick={() =>
-                        action.mutate({
-                          method: 'POST',
-                          path: `/departments/${id}/members`,
-                          body: { memberId: m.memberId, isLeader: !m.isLeader },
-                        })
-                      }
-                    >
-                      {m.isLeader ? 'Remove as leader' : 'Make leader'}
-                    </Button>
-                  )}
-                  {(manage || !m.isLeader) && (
-                    <Confirm
-                      label="Remove"
-                      question={`Remove ${m.name} from this department?`}
-                      onConfirm={() =>
-                        action.mutate({
-                          method: 'DELETE',
-                          path: `/departments/${id}/members/${m.memberId}`,
-                        })
-                      }
-                    />
-                  )}
-                </div>
-              </Row>
-            ))}
-          </Rows>
-        )}
-      </Loaded>
+      >
+        <Loaded query={members} empty="No one is in this department yet.">
+          {(list) => (
+            <Table
+              caption="Department members"
+              columns={['Name', 'Phone', 'Role', 'Actions']}
+              rows={list.map((m) => ({
+                key: m.memberId,
+                cells: [
+                  <span key="n" className="flex items-center gap-3 font-bold">
+                    <Avatar name={m.name} className="size-9" />
+                    {m.name}
+                  </span>,
+                  m.phone,
+                  <Badge key="r" tone={m.isLeader ? 'ok' : 'plain'}>
+                    {m.isLeader ? 'Leader' : 'Member'}
+                  </Badge>,
+                  <div key="a" className="flex flex-wrap gap-2">
+                    {manage && (
+                      <Button
+                        variant="secondary"
+                        onClick={() =>
+                          action.mutate({
+                            method: 'POST',
+                            path: `/departments/${id}/members`,
+                            body: { memberId: m.memberId, isLeader: !m.isLeader },
+                          })
+                        }
+                      >
+                        {m.isLeader ? 'Remove as leader' : 'Make leader'}
+                      </Button>
+                    )}
+                    {(manage || !m.isLeader) && (
+                      <Confirm
+                        label="Remove"
+                        question={`Remove ${m.name} from this department?`}
+                        onConfirm={() =>
+                          action.mutate({
+                            method: 'DELETE',
+                            path: `/departments/${id}/members/${m.memberId}`,
+                          })
+                        }
+                      />
+                    )}
+                  </div>,
+                ],
+              }))}
+            />
+          )}
+        </Loaded>
+      </Split>
     </Page>
   );
 }

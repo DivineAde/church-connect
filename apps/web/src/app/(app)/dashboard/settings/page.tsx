@@ -1,13 +1,15 @@
 'use client';
 
-import { Alert, Button, Card } from '@churchconnect/ui';
+import { Alert, Button, buttonClass } from '@churchconnect/ui';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import {
   Confirm,
+  Facts,
   FormButton,
   Loaded,
   Page,
+  Panel,
   RecordForm,
   Row,
   Rows,
@@ -62,6 +64,8 @@ const SECTIONS = [
   ['OUTREACH', 'Outreach', 'Programme', 'When and where'],
 ] as const;
 
+const anchor = (name: string) => name.toLowerCase().replaceAll(' ', '-');
+
 export default function SettingsPage() {
   const { data: me } = useMe();
   const allowed = Boolean(me?.permissions.includes('settings.manage'));
@@ -73,124 +77,158 @@ export default function SettingsPage() {
   return (
     <Page
       title="Church settings"
+      description="Your church’s details and what appears on its website."
       actions={
-        <Link href="/church" className="inline-flex min-h-11 items-center text-brand underline">
+        <Link href="/church" className={buttonClass('secondary')}>
           View the website
         </Link>
       }
     >
       <Loaded query={query}>
         {(s) => (
-          <>
-            <Card className="grid gap-4">
-              <h2 className="text-xl font-bold">Logo</h2>
-              <ImageField
-                purpose="CHURCH_LOGO"
-                ownerId={s.church.id}
-                alt="Church logo"
-                canEdit
-                className="size-24"
-              />
-            </Card>
-            <Card className="grid gap-4">
-              <h2 className="text-xl font-bold">Church details</h2>
-              <RecordForm
-                action="Save settings"
-                specs={profile}
-                values={{ ...s.church }}
-                submit={async (body) => {
-                  toast.success((await api.request('/settings', { method: 'POST', body })).message);
-                }}
-              />
-            </Card>
-            {SECTIONS.map(([kind, heading, title, subtitle]) => {
-              const items = s.content.filter((c) => c.kind === kind);
-              const specs: Spec[] = [
-                { name: 'title', label: title, required: true },
-                { name: 'subtitle', label: subtitle },
-                { name: 'body', label: 'Description', type: 'textarea' },
-                ...(kind === 'SERMON' || kind === 'OUTREACH'
-                  ? [{ name: 'url', label: 'Link (https://…)' }]
-                  : []),
-                { name: 'position', label: 'Order (lower shows first)', type: 'number' },
-              ];
-              return (
-                <section key={kind} className="grid gap-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xl font-bold">{heading}</h2>
-                    <FormButton
-                      label="Add"
-                      title={`Add to ${heading.toLowerCase()}`}
-                      variant="secondary"
-                      specs={specs}
-                      request={(body) => ({
-                        method: 'POST',
-                        path: '/settings/content',
-                        body: { ...body, kind },
-                      })}
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)]">
+            <nav
+              aria-label="Settings sections"
+              className="border border-line bg-bg p-2 xl:sticky xl:top-20"
+            >
+              <ul className="flex flex-wrap xl:grid">
+                {['Logo', 'Church details', ...SECTIONS.map((x) => x[1]), 'System'].map((name) => (
+                  <li key={name}>
+                    <a
+                      href={`#${anchor(name)}`}
+                      className="flex min-h-11 items-center px-3 text-sm font-medium hover:bg-surface"
+                    >
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="grid min-w-0 grid-cols-1 gap-4">
+              <div id={anchor('Logo')}>
+                <Panel title="Logo" description="Shown on your parish website.">
+                  <ImageField
+                    purpose="CHURCH_LOGO"
+                    ownerId={s.church.id}
+                    alt="Church logo"
+                    canEdit
+                    className="size-24"
+                  />
+                </Panel>
+              </div>
+              <div id={anchor('Church details')}>
+                <Panel title="Church details">
+                  <div className="max-w-2xl">
+                    <RecordForm
+                      action="Save settings"
+                      specs={profile}
+                      values={{ ...s.church }}
+                      submit={async (body) => {
+                        toast.success(
+                          (await api.request('/settings', { method: 'POST', body })).message,
+                        );
+                      }}
                     />
                   </div>
-                  {items.length === 0 ? (
-                    <p className="text-muted">Nothing yet, so the website leaves this out.</p>
-                  ) : (
-                    <Rows>
-                      {items.map((c) => (
-                        <Row key={c.id}>
-                          <div className="min-w-0 flex-1">
-                            <p className="font-semibold">{c.title}</p>
-                            <p className="text-sm text-muted">{c.subtitle}</p>
-                          </div>
-                          <FormButton
-                            label="Edit"
-                            variant="secondary"
-                            specs={specs}
-                            values={{ ...c }}
-                            request={(body) => ({
-                              method: 'PATCH',
-                              path: `/settings/content/${c.id}`,
-                              body: { ...body, kind },
-                            })}
-                          />
-                          <Confirm
-                            label="Remove"
-                            question="It disappears from the website."
-                            onConfirm={() =>
-                              action.mutate({
-                                method: 'DELETE',
-                                path: `/settings/content/${c.id}`,
-                              })
-                            }
-                          />
-                        </Row>
-                      ))}
-                    </Rows>
-                  )}
-                </section>
-              );
-            })}
-            <Card className="grid gap-2">
-              <h2 className="text-xl font-bold">System</h2>
-              <p>Time zone: {s.church.timezone}</p>
-              <p>Email: {s.system.email}</p>
-              <p>File storage: {s.system.storage}</p>
-              <p>
-                Welfare details kept:{' '}
-                {s.system.welfareRetentionMonths
-                  ? `${s.system.welfareRetentionMonths} months after closing`
-                  : 'indefinitely (no limit set)'}
-              </p>
-              <p className="text-sm text-muted">
-                These are set on the server, not here, so that keys never reach a browser.
-              </p>
-              <Button
-                variant="secondary"
-                className="justify-self-start"
-                onClick={() => void query.refetch()}
-              >
-                Check again
-              </Button>
-            </Card>
-          </>
+                </Panel>
+              </div>
+              {SECTIONS.map(([kind, heading, title, subtitle]) => {
+                const items = s.content.filter((c) => c.kind === kind);
+                const specs: Spec[] = [
+                  { name: 'title', label: title, required: true },
+                  { name: 'subtitle', label: subtitle },
+                  { name: 'body', label: 'Description', type: 'textarea' },
+                  ...(kind === 'SERMON' || kind === 'OUTREACH'
+                    ? [{ name: 'url', label: 'Link (https://…)' }]
+                    : []),
+                  { name: 'position', label: 'Order (lower shows first)', type: 'number' },
+                ];
+                return (
+                  <div key={kind} id={anchor(heading)}>
+                    <Panel
+                      title={heading}
+                      action={
+                        <FormButton
+                          label="Add"
+                          title={`Add to ${heading.toLowerCase()}`}
+                          variant="secondary"
+                          specs={specs}
+                          request={(body) => ({
+                            method: 'POST',
+                            path: '/settings/content',
+                            body: { ...body, kind },
+                          })}
+                        />
+                      }
+                    >
+                      {items.length === 0 ? (
+                        <p className="text-muted">Nothing yet, so the website leaves this out.</p>
+                      ) : (
+                        <Rows>
+                          {items.map((c) => (
+                            <Row key={c.id}>
+                              <div className="min-w-0 flex-1">
+                                <p className="font-bold">{c.title}</p>
+                                <p className="text-sm text-muted">{c.subtitle}</p>
+                              </div>
+                              <FormButton
+                                label="Edit"
+                                variant="secondary"
+                                specs={specs}
+                                values={{ ...c }}
+                                request={(body) => ({
+                                  method: 'PATCH',
+                                  path: `/settings/content/${c.id}`,
+                                  body: { ...body, kind },
+                                })}
+                              />
+                              <Confirm
+                                label="Remove"
+                                question="It disappears from the website."
+                                onConfirm={() =>
+                                  action.mutate({
+                                    method: 'DELETE',
+                                    path: `/settings/content/${c.id}`,
+                                  })
+                                }
+                              />
+                            </Row>
+                          ))}
+                        </Rows>
+                      )}
+                    </Panel>
+                  </div>
+                );
+              })}
+              <div id={anchor('System')}>
+                <Panel
+                  title="System"
+                  description="These are set on the server, not here, so that keys never reach a browser."
+                >
+                  <div className="grid justify-items-start gap-4">
+                    <div className="w-full">
+                      <Facts
+                        items={[
+                          ['Time zone', s.church.timezone],
+                          ['Email', s.system.email],
+                          ['File storage', s.system.storage],
+                          [
+                            'Welfare details kept',
+                            s.system.welfareRetentionMonths
+                              ? `${s.system.welfareRetentionMonths} months after closing`
+                              : 'Indefinitely (no limit set)',
+                          ],
+                        ]}
+                      />
+                    </div>
+                    <Button variant="secondary" onClick={() => void query.refetch()}>
+                      Check again
+                    </Button>
+                  </div>
+                </Panel>
+              </div>
+            </div>
+          </div>
         )}
       </Loaded>
     </Page>

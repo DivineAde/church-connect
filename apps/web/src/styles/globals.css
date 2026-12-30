@@ -3,53 +3,75 @@
 
 /* Design tokens. Brand colours change here (later: from settings), never in components. */
 :root {
+  --page: #f2f3f5;
   --bg: #ffffff;
-  --surface: #eef3f9;
-  --ink: #0d1b2e;
-  --muted: #4a5a70;
-  --brand: #0d57a8;
-  --brand-strong: #0a447f;
-  --lamp: #ffc44d;
-  --line: #d8e1ec;
-  --line-strong: #8696ab;
+  --surface: #f6f7f9;
+  --ink: #0c0e14;
+  --muted: #575d6b;
+  --brand: #343ab5;
+  --brand-strong: #262b8c;
+  --chart: #171f3d;
+  --accent: #19b9d6;
+  --line: #e4e6eb;
+  --line-strong: #848b99;
   --danger: #a8231c;
   --danger-soft: #fdeceb;
-  --ok: #12663f;
-  --ok-soft: #e2f4ea;
+  --ok: #10613c;
+  --ok-soft: #e3f4eb;
+  --warn: #7a4d00;
+  --warn-soft: #fdf1d8;
 }
 
 @theme inline {
+  --color-page: var(--page);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
-  --color-lamp: var(--lamp);
+  --color-chart: var(--chart);
+  --color-accent: var(--accent);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
-  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  /* Satoshi is served by Fontshare (see app/layout.tsx); Figtree stands in if it cannot load. */
+  --font-sans: 'Satoshi', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Satoshi', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Every corner in the product is square. */
+@theme {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+  --shadow-soft: 0 1px 2px rgb(12 14 20 / 0.05), 0 8px 24px -12px rgb(12 14 20 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(12 14 20 / 0.06), 0 20px 40px -18px rgb(12 14 20 / 0.28);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6rem;
 }
 body {
-  background: var(--bg);
+  background: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
 }
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 :focus-visible {
@@ -57,24 +79,143 @@ h3 {
   outline-offset: 2px;
 }
 .on-ink :focus-visible {
-  outline-color: var(--lamp);
+  outline-color: #7fe3f2;
+}
+
+/* The black, lit button of the product. */
+.btn-ink {
+  background: linear-gradient(180deg, #33353d, #101116);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -2px 0 rgb(0 0 0 / 0.55),
+    0 8px 16px -8px rgb(12 14 20 / 0.55);
+}
+.btn-ink:hover:not(:disabled) {
+  background: linear-gradient(180deg, #43464f, #16171d);
+}
+
+/* A faint dotted paper used behind headings. */
+.dots {
+  background-image: radial-gradient(rgb(12 14 20 / 0.09) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse at center, transparent 25%, #000 80%);
+}
+.dots-light {
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.4px);
+  background-size: 9px 9px;
+}
+
+.grad-sky {
+  background:
+    radial-gradient(120% 90% at 0% 45%, #b9a3ea 0%, transparent 55%),
+    radial-gradient(90% 70% at 45% 0%, #45dcec 0%, transparent 70%),
+    linear-gradient(200deg, #0e86bd 0%, #2a55b8 45%, #2a1c87 100%);
+}
+.grad-deep {
+  background:
+    radial-gradient(80% 90% at 100% 100%, #52d6e6 0%, transparent 60%),
+    linear-gradient(170deg, #04031f 0%, #17106b 45%, #1d6fc4 100%);
+}
+.grad-dusk {
+  background:
+    radial-gradient(80% 90% at 100% 55%, #a98be0 0%, transparent 60%),
+    linear-gradient(180deg, #06034a 0%, #142a8c 48%, #2b78c4 100%);
+}
+
+/* Large headlines carry a soft vertical shade. */
+.headline {
+  background: linear-gradient(180deg, #0c0e14 30%, #454a57);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 @keyframes enter {
   from {
     opacity: 0;
-    translate: 0 12px;
+    translate: 0 14px;
   }
 }
 .enter {
-  animation: enter 0.6s ease-out both;
+  animation: enter 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Scroll reveals: the class is only added by script to things still below the screen. */
+[data-reveal] {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-reveal].reveal-pending {
+  opacity: 0;
+  translate: 0 36px;
+  transition: none;
+}
+
+@keyframes marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* Tables become stacked records on a phone. */
+@media (width < 48rem) {
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+  }
+  .stack-table tr {
+    padding-block: 0.75rem;
+  }
+  .stack-table td {
+    padding: 0.2rem 1rem;
+  }
+  .stack-table td[data-label]:not([data-label=''])::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+  }
+  .stack-table td:empty {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .enter {
+  .enter,
+  .marquee {
     animation: none;
   }
+  [data-reveal].reveal-pending {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  [data-reveal].reveal-pending {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+.stack-table td button {
+  white-space: nowrap;
 }

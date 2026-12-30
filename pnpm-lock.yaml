@@ -187,9 +187,6 @@ importers:
       '@churchconnect/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@fontsource-variable/bricolage-grotesque':
-        specifier: ^6.0.1
-        version: 6.0.1
       '@fontsource-variable/figtree':
         specifier: ^5.2.0
         version: 5.3.1
@@ -199,6 +196,9 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.90.0
         version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
+      lucide-react:
+        specifier: ^1.96.0
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
       next:
         specifier: ^16.2.0
         version: 16.5.3(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -851,9 +851,6 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@fontsource-variable/bricolage-grotesque@6.0.1':
-    resolution: {integrity: sha512-329Nr6FZzTYvsL07LhjmZIGAgT+ep3sDwHl1OAIyYPZ8HN7SAWDSIJili++NNrrNRYxFGKhnTHHq5lbvlOvYRA==}
 
   '@fontsource-variable/figtree@5.3.1':
     resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
@@ -4078,6 +4075,15 @@ packages:
     resolution: {integrity: sha512-5J9ysMYUpYIg9RF2vJpy9SinEmSviFSe0GyPpCQ4L5QSkLAgeLXlTAOu2ZwWUU5m+0SBl6gUU1R1ZQB3aKypfA==}
     engines: {bun: '>=1.0.0', deno: '>=1.30.0', node: '>=8.0.0'}
 
+  lucide-react@1.96.0:
+    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   magic-string@0.30.17:
     resolution: {integrity: sha512-sNPKHvyjVf7gyjwS4xGTaW/mCnF8wnjtifKBEhxfZ7E/S8tQ0rssrwGNn6q8JH/ohItJfSQp9mBtQYuTlH5QnA==}
 
@@ -5974,8 +5980,6 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
-
-  '@fontsource-variable/bricolage-grotesque@6.0.1': {}
 
   '@fontsource-variable/figtree@5.3.1': {}
 
@@ -9351,6 +9355,12 @@ snapshots:
       yallist: 3.1.1
 
   lru.min@1.1.5: {}
+
+  lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   magic-string@0.30.17:
     dependencies:

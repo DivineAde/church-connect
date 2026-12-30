@@ -24,20 +24,27 @@ export default async function ChurchEvent({ params }: Props) {
   if (!site) return null;
   if (!event) notFound();
   return (
-    <article className="mx-auto grid max-w-3xl justify-items-start gap-5 px-5 py-14">
-      {event.imageId && (
-        <img src={publicFile(event.imageId)} alt="" className="w-full rounded-2xl object-cover" />
-      )}
-      <h1 className="text-4xl font-bold">{event.title}</h1>
-      <p className="text-lg font-medium text-brand">
-        {when(event.startsAt)}
-        <br />
-        {event.location}
-      </p>
-      <p className="max-w-prose whitespace-pre-line">{event.description}</p>
-      <Link href="/dashboard/events" className={primaryLink}>
-        Sign in to register
-      </Link>
+    <article className="mx-auto grid max-w-[84rem] gap-4 px-2 py-2 sm:px-4 lg:grid-cols-[3fr_2fr]">
+      <div className="grid content-start gap-6 bg-bg p-6 sm:p-12">
+        {event.imageId && (
+          <img src={publicFile(event.imageId)} alt="" className="w-full object-cover" />
+        )}
+        <h1 className="text-4xl font-medium sm:text-6xl">{event.title}</h1>
+        <p className="max-w-prose leading-relaxed whitespace-pre-line">{event.description}</p>
+      </div>
+      <div className="grid content-start gap-4 self-start bg-bg p-6 sm:p-8 lg:sticky lg:top-32">
+        <div className="grid gap-1 bg-surface p-4">
+          <p className="text-sm text-muted">When</p>
+          <p className="text-lg font-medium">{when(event.startsAt)}</p>
+        </div>
+        <div className="grid gap-1 bg-surface p-4">
+          <p className="text-sm text-muted">Where</p>
+          <p className="text-lg font-medium">{event.location}</p>
+        </div>
+        <Link href="/dashboard/events" className={`${primaryLink} justify-center`}>
+          Sign in to register
+        </Link>
+      </div>
     </article>
   );
 }

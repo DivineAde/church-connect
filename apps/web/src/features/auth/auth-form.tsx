@@ -54,7 +54,7 @@ export function AuthForm({ schema, fields, submit, action, pending, onDone }: Pr
         </Alert>
       )}
       {mutation.isSuccess && !onDone && (
-        <p role="status" className="rounded-lg bg-ok-soft p-3 text-ok">
+        <p role="status" className="border border-ok/25 bg-ok-soft p-3 text-ok">
           {mutation.data}
         </p>
       )}

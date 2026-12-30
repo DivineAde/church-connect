@@ -10,7 +10,7 @@ import { AuthForm } from './auth-form';
 import { fields, schemas } from './schemas';
 
 const link =
-  'inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4';
+  'inline-flex min-h-11 items-center text-sm font-medium text-brand underline-offset-4 hover:underline';
 
 async function post(path: string, body: unknown) {
   return (await api.request(path, { method: 'POST', body, skipRefresh: true })).message;
@@ -28,10 +28,13 @@ function useHashToken() {
   );
 }
 
-function Screen({ title, children }: { title: string; children: ReactNode }) {
+function Screen({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
-    <div className="grid gap-5">
-      <h1 className="text-3xl font-bold">{title}</h1>
+    <div className="grid gap-6">
+      <div className="grid gap-2">
+        <h1 className="text-4xl font-medium">{title}</h1>
+        <p className="text-muted">{intro}</p>
+      </div>
       {children}
     </div>
   );
@@ -41,7 +44,7 @@ export function LoginScreen() {
   const router = useRouter();
   const client = useQueryClient();
   return (
-    <Screen title="Sign in">
+    <Screen title="Sign in" intro="Welcome back. Use the email you registered with.">
       <AuthForm
         schema={schemas.login}
         fields={[fields.email, fields.password]}
@@ -56,7 +59,7 @@ export function LoginScreen() {
           router.replace(next?.startsWith('/check-in#') ? next : '/dashboard');
         }}
       />
-      <p className="flex flex-wrap justify-between gap-x-4">
+      <p className="flex flex-wrap justify-between gap-x-4 border-t border-line pt-4">
         <Link href="/forgot-password" className={link}>
           Forgot your password?
         </Link>
@@ -71,7 +74,10 @@ export function LoginScreen() {
 export function RegisterScreen() {
   const [sent, setSent] = useState('');
   return (
-    <Screen title={sent ? 'Check your email' : 'Create an account'}>
+    <Screen
+      title={sent ? 'Check your email' : 'Create an account'}
+      intro={sent ? 'One more step.' : 'It takes a minute. We will email you a link to confirm.'}
+    >
       {sent ? (
         <p role="status" className="leading-relaxed">
           {sent}
@@ -102,7 +108,7 @@ export function RegisterScreen() {
 
 export function ForgotScreen() {
   return (
-    <Screen title="Forgot your password?">
+    <Screen title="Forgot your password?" intro="Enter your email and we will send a reset link.">
       <AuthForm
         schema={schemas.email}
         fields={[fields.email]}
@@ -121,7 +127,7 @@ export function ResetScreen() {
   const token = useHashToken();
   const [done, setDone] = useState('');
   return (
-    <Screen title="Choose a new password">
+    <Screen title="Choose a new password" intro="At least 12 characters.">
       {done ? (
         <p role="status">{done}</p>
       ) : token === '' ? (
@@ -148,7 +154,7 @@ export function VerifyScreen() {
   // A button, not an automatic call: mail scanners that open links must not use up the token.
   const verify = useMutation({ mutationFn: () => post('/auth/verify-email', { token }) });
   return (
-    <Screen title="Verify your email">
+    <Screen title="Verify your email" intro="This confirms the address belongs to you.">
       {verify.isSuccess ? (
         <p role="status">{verify.data}</p>
       ) : token === '' ? (

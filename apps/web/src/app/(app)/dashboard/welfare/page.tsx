@@ -1,6 +1,7 @@
 'use client';
 
 import { Badge } from '@churchconnect/ui';
+import { LifeBuoy } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -9,8 +10,12 @@ import {
   Loaded,
   Page,
   Pager,
-  Row,
-  Rows,
+  rowLink,
+  Select,
+  Stat,
+  Stats,
+  Status,
+  Table,
   useGet,
   words,
 } from '@/features/admin/kit';
@@ -38,27 +43,21 @@ const STATUSES = [
 
 function List({ items, staff }: { items: Request[]; staff?: boolean }) {
   return (
-    <Rows>
-      {items.map((r) => (
-        <Row key={r.id}>
-          <div>
-            <Link
-              href={`/dashboard/welfare/${r.id}`}
-              className="font-semibold text-brand underline"
-            >
-              {words(r.type)}
-              {staff && `, ${r.contactName}`}
-            </Link>
-            <p className="text-sm text-muted">{day(r.createdAt)}</p>
-          </div>
-          <Badge
-            tone={['APPROVED', 'IN_PROGRESS', 'FULFILLED'].includes(r.status) ? 'ok' : 'plain'}
-          >
-            {words(r.status)}
-          </Badge>
-        </Row>
-      ))}
-    </Rows>
+    <Table
+      caption="Welfare requests"
+      columns={[staff ? 'Kind and person' : 'Kind', 'Sent', 'Status']}
+      rows={items.map((r) => ({
+        key: r.id,
+        cells: [
+          <Link key="t" href={`/dashboard/welfare/${r.id}`} className={rowLink}>
+            {words(r.type)}
+            {staff && `, ${r.contactName}`}
+          </Link>,
+          day(r.createdAt),
+          <Status key="s" value={r.status} />,
+        ],
+      }))}
+    />
   );
 }
 
@@ -79,6 +78,7 @@ export default function WelfarePage() {
   return (
     <Page
       title="Welfare"
+      description="Requests are confidential. Only the welfare approver and the officer assigned to you can read them."
       actions={
         <FormButton
           label="Ask for help"
@@ -89,21 +89,37 @@ export default function WelfarePage() {
         />
       }
     >
-      <p className="max-w-prose text-muted">
-        Requests are confidential. Only the welfare approver and the officer assigned to you can
-        read them.
-      </p>
       {staff && (
-        <section className="grid gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="text-xl font-bold">Requests</h2>
-            <label className="grid gap-1">
-              <span className="text-sm font-medium">Status</span>
-              <select
-                className="min-h-11 rounded-lg border border-line-strong bg-bg px-3"
+        <>
+          <Stats>
+            {['SUBMITTED', 'UNDER_REVIEW', 'IN_PROGRESS', 'FULFILLED'].map((s) => (
+              <Stat
+                key={s}
+                label={words(s)}
+                value={summary.data?.data.status[s] ?? 0}
+                icon={LifeBuoy}
+              />
+            ))}
+          </Stats>
+          {summary.data && Object.keys(summary.data.data.type).length > 0 && (
+            <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+              By kind:
+              {Object.entries(summary.data.data.type).map(([k, n]) => (
+                <Badge key={k}>
+                  {words(k)} {n}
+                </Badge>
+              ))}
+            </p>
+          )}
+          <section className="grid gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 className="text-lg font-bold">Requests</h2>
+              <Select
+                label="Status"
+                className="min-w-56"
                 value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value);
+                onChange={(v) => {
+                  setStatus(v);
                   setPage(1);
                 }}
               >
@@ -113,25 +129,17 @@ export default function WelfarePage() {
                     {words(s)} ({summary.data?.data.status[s] ?? 0})
                   </option>
                 ))}
-              </select>
-            </label>
-          </div>
-          {summary.data && Object.keys(summary.data.data.type).length > 0 && (
-            <p className="text-sm text-muted">
-              By kind:{' '}
-              {Object.entries(summary.data.data.type)
-                .map(([k, n]) => `${words(k).toLowerCase()} ${n}`)
-                .join(', ')}
-            </p>
-          )}
-          <Loaded query={all} empty="No requests here.">
-            {(list) => <List items={list} staff />}
-          </Loaded>
-          <Pager page={page} pages={all.data?.meta?.totalPages} onPage={setPage} />
-        </section>
+              </Select>
+            </div>
+            <Loaded query={all} empty="No requests here.">
+              {(list) => <List items={list} staff />}
+            </Loaded>
+            <Pager page={page} pages={all.data?.meta?.totalPages} onPage={setPage} />
+          </section>
+        </>
       )}
       <section className="grid gap-3">
-        <h2 className="text-xl font-bold">My requests</h2>
+        <h2 className="text-lg font-bold">My requests</h2>
         <Loaded query={mine} empty="You have not asked for help.">
           {(list) => <List items={list} />}
         </Loaded>

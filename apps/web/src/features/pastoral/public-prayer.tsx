@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { RecordForm, useGet } from '@/features/admin/kit';
+import { SplitFrame } from '@/components/split-frame';
 import { api } from '@/lib/api';
 import { prayerSpecs } from './specs';
 
@@ -10,12 +11,13 @@ export function PublicPrayer() {
   const church = useGet<{ name: string }>('/visitors/church');
   const [done, setDone] = useState('');
   return (
-    <div className="min-h-dvh bg-surface px-5 py-10">
-      <main
-        id="main"
-        className="mx-auto grid max-w-md gap-5 rounded-2xl border border-line bg-bg p-6 sm:p-8"
-      >
-        <h1 className="text-3xl font-bold">
+    <SplitFrame
+      title="You do not have to carry it alone."
+      text="Send a request with or without your name. Pastoral leaders read every one."
+      points={['No account needed', 'Read by pastoral leaders', 'Your name is optional']}
+    >
+      <div className="grid gap-5">
+        <h1 className="text-4xl font-medium">
           Ask {church.data?.data.name ?? 'our church'} to pray with you
         </h1>
         {done ? (
@@ -51,7 +53,7 @@ export function PublicPrayer() {
             Privacy notice
           </Link>
         </p>
-      </main>
-    </div>
+      </div>
+    </SplitFrame>
   );
 }

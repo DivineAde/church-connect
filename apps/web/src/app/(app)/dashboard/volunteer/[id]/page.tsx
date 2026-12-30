@@ -1,17 +1,17 @@
 'use client';
 
 import { formatDateTime } from '@churchconnect/shared';
-import { Alert, Badge, Button } from '@churchconnect/ui';
+import { Alert, Button } from '@churchconnect/ui';
 import { useParams } from 'next/navigation';
 import {
+  Avatar,
   FormButton,
   Loaded,
   Page,
-  Row,
-  Rows,
+  Status,
+  Table,
   useAction,
   useGet,
-  words,
 } from '@/features/admin/kit';
 
 interface Roster {
@@ -40,6 +40,7 @@ export default function RosterPage() {
         return (
           <Page
             title={r.title}
+            back={['/dashboard/volunteer', 'Volunteering']}
             actions={
               !r.cancelled && (
                 <FormButton
@@ -70,20 +71,24 @@ export default function RosterPage() {
             {r.shifts.length === 0 ? (
               <p className="text-muted">No one has signed up.</p>
             ) : (
-              <Rows>
-                {r.shifts.map((s) => (
-                  <Row key={s.id}>
-                    <div>
-                      <p className="font-semibold">
-                        {s.name}{' '}
-                        <Badge tone={s.status === 'ATTENDED' ? 'ok' : 'plain'}>
-                          {s.status === 'ATTENDED' ? `Attended, ${s.hours} hours` : words(s.status)}
-                        </Badge>
-                      </p>
-                      <p className="text-sm text-muted">{s.phone}</p>
-                    </div>
-                    {started && !r.cancelled && (
-                      <div className="flex flex-wrap gap-2">
+              <Table
+                caption="Volunteers on this shift"
+                columns={['Volunteer', 'Phone', 'Attendance', 'Actions']}
+                rows={r.shifts.map((s) => ({
+                  key: s.id,
+                  cells: [
+                    <span key="n" className="flex items-center gap-3 font-bold">
+                      <Avatar name={s.name} className="size-9" />
+                      {s.name}
+                    </span>,
+                    s.phone,
+                    <Status
+                      key="s"
+                      value={s.status}
+                      label={s.status === 'ATTENDED' ? `Attended, ${s.hours} hours` : undefined}
+                    />,
+                    started && !r.cancelled ? (
+                      <div key="a" className="flex flex-wrap gap-2">
                         <Button
                           variant="secondary"
                           disabled={action.isPending}
@@ -117,10 +122,10 @@ export default function RosterPage() {
                           })}
                         />
                       </div>
-                    )}
-                  </Row>
-                ))}
-              </Rows>
+                    ) : null,
+                  ],
+                }))}
+              />
             )}
           </Page>
         );

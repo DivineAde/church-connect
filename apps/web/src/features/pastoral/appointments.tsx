@@ -1,7 +1,6 @@
 import { formatDateTime } from '@churchconnect/shared';
-import { Badge } from '@churchconnect/ui';
 import Link from 'next/link';
-import { Row, Rows, words } from '@/features/admin/kit';
+import { rowLink, Status, Table, words } from '@/features/admin/kit';
 
 export interface Appointment {
   id: string;
@@ -22,25 +21,21 @@ export const statusLabel = (a: Appointment) =>
 
 export function Appointments({ items, staff }: { items: Appointment[]; staff?: boolean }) {
   return (
-    <Rows>
-      {items.map((a) => (
-        <Row key={a.id}>
-          <div>
-            <Link
-              href={`/dashboard/counselling/${a.id}`}
-              className="font-semibold text-brand underline"
-            >
-              {words(a.category)}
-              {staff && `, ${a.requester}`}
-            </Link>
-            <p className="text-sm text-muted">
-              {formatDateTime(a.scheduledAt ?? a.preferredAt)}, {words(a.mode).toLowerCase()}
-              {a.counsellor && `, with ${a.counsellor}`}
-            </p>
-          </div>
-          <Badge tone={a.status === 'SCHEDULED' ? 'ok' : 'plain'}>{statusLabel(a)}</Badge>
-        </Row>
-      ))}
-    </Rows>
+    <Table
+      caption="Appointments"
+      columns={[staff ? 'Subject and person' : 'Subject', 'When', 'Meeting', 'Status']}
+      rows={items.map((a) => ({
+        key: a.id,
+        cells: [
+          <Link key="c" href={`/dashboard/counselling/${a.id}`} className={rowLink}>
+            {words(a.category)}
+            {staff && `, ${a.requester}`}
+          </Link>,
+          formatDateTime(a.scheduledAt ?? a.preferredAt),
+          `${words(a.mode)}${a.counsellor ? `, with ${a.counsellor}` : ''}`,
+          <Status key="s" value={a.status} label={statusLabel(a)} />,
+        ],
+      }))}
+    />
   );
 }

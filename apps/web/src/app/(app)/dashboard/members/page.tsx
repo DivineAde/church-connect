@@ -1,11 +1,25 @@
 'use client';
 
-import { Badge, Button, buttonClass, Field } from '@churchconnect/ui';
+import { Button, buttonClass } from '@churchconnect/ui';
 import { useQueryClient } from '@tanstack/react-query';
+import { Download, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { type ChangeEvent, useDeferredValue, useState } from 'react';
 import { toast } from 'sonner';
-import { FormButton, Loaded, Page, Pager, Row, Rows, useGet, words } from '@/features/admin/kit';
+import {
+  Avatar,
+  FormButton,
+  Loaded,
+  Page,
+  Pager,
+  rowLink,
+  SearchInput,
+  Select,
+  Status,
+  Table,
+  useGet,
+  words,
+} from '@/features/admin/kit';
 import { useMe } from '@/features/auth/use-me';
 import { api } from '@/lib/api';
 import { memberSpecs } from './specs';
@@ -67,16 +81,19 @@ export default function MembersPage() {
   return (
     <Page
       title="Members"
+      description="Everyone in the parish, with their number and status."
       actions={
         <>
           {can('members.update') && (
             <Button variant="secondary" onClick={() => void download()}>
+              <Download className="size-4" aria-hidden />
               Export CSV
             </Button>
           )}
           {can('members.create') && (
             <>
               <label className={buttonClass('secondary', 'has-focus-visible:outline-3')}>
+                <Upload className="size-4" aria-hidden />
                 Import CSV
                 <input
                   type="file"
@@ -101,7 +118,7 @@ export default function MembersPage() {
       }
     >
       {skipped.length > 0 && (
-        <div role="status" className="rounded-lg bg-surface p-4">
+        <div role="status" className="border border-warn/25 bg-warn-soft p-4">
           <p className="font-semibold">{skipped.length} rows were not imported</p>
           <ul className="max-h-40 overflow-auto text-sm">
             {skipped.map((s) => (
@@ -112,55 +129,53 @@ export default function MembersPage() {
           </ul>
         </div>
       )}
-      <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
-        <Field
-          label="Search name, phone, email or number"
-          type="search"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
-        <label className="grid gap-1.5">
-          <span className="font-medium">Status</span>
-          <select
-            className="min-h-11 rounded-lg border border-line-strong bg-bg px-3"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-56 flex-1">
+          <SearchInput
+            label="Search name, phone, email or number"
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
               setPage(1);
             }}
-          >
-            <option value="">All except archived</option>
-            {['PENDING', 'ACTIVE', 'INACTIVE', 'TRANSFERRED', 'ARCHIVED'].map((s) => (
-              <option key={s} value={s}>
-                {words(s)}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
+        <Select
+          label="Status"
+          className="min-w-48 max-sm:flex-1"
+          value={status}
+          onChange={(v) => {
+            setStatus(v);
+            setPage(1);
+          }}
+        >
+          <option value="">All except archived</option>
+          {['PENDING', 'ACTIVE', 'INACTIVE', 'TRANSFERRED', 'ARCHIVED'].map((s) => (
+            <option key={s} value={s}>
+              {words(s)}
+            </option>
+          ))}
+        </Select>
       </div>
       <Loaded query={members} empty="No members match. Add one, or import a CSV file.">
         {(list) => (
-          <Rows>
-            {list.map((m) => (
-              <Row key={m.id}>
-                <div>
-                  <Link
-                    href={`/dashboard/members/${m.id}`}
-                    className="font-semibold text-brand underline"
-                  >
-                    {m.firstName} {m.lastName}
-                  </Link>
-                  <p className="text-sm text-muted">
-                    {[m.number, m.phone, m.email].filter(Boolean).join(', ')}
-                  </p>
-                </div>
-                <Badge tone={m.status === 'ACTIVE' ? 'ok' : 'plain'}>{words(m.status)}</Badge>
-              </Row>
-            ))}
-          </Rows>
+          <Table
+            caption="Members"
+            columns={['Name', 'Number', 'Phone', 'Email', 'Status']}
+            rows={list.map((m) => ({
+              key: m.id,
+              cells: [
+                <Link key="n" href={`/dashboard/members/${m.id}`} className={rowLink}>
+                  <Avatar name={`${m.firstName} ${m.lastName}`} className="size-9" />
+                  {m.firstName} {m.lastName}
+                </Link>,
+                m.number,
+                m.phone,
+                m.email,
+                <Status key="s" value={m.status} />,
+              ],
+            }))}
+          />
         )}
       </Loaded>
       <Pager page={page} pages={members.data?.meta?.totalPages} onPage={setPage} />

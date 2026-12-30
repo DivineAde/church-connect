@@ -14,13 +14,19 @@ export default function Image() {
         width: '100%',
         height: '100%',
         padding: 90,
-        background: '#0d1b2e',
-        color: '#fff',
+        background: '#ffffff',
+        color: '#0c0e14',
       }}
     >
-      <div style={{ display: 'flex', fontSize: 44, color: '#ffc44d' }}>ChurchConnect</div>
-      <div style={{ display: 'flex', fontSize: 76, marginTop: 24 }}>
-        Church management software for parishes and members
+      <div style={{ display: 'flex', alignItems: 'center', fontSize: 48 }}>
+        <svg width="72" height="72" viewBox="0 0 32 32">
+          <path d="M16.1 9.9a8 8 0 1 0 0 12.2" fill="none" stroke="#0c0e14" strokeWidth="4" />
+          <path d="M28.1 9.9a8 8 0 1 0 0 12.2" fill="none" stroke="#1e8fe0" strokeWidth="4" />
+        </svg>
+        <div style={{ display: 'flex', marginLeft: 20 }}>ChurchConnect</div>
+      </div>
+      <div style={{ display: 'flex', fontSize: 80, marginTop: 40 }}>
+        One home for your whole parish
       </div>
     </div>,
     size,

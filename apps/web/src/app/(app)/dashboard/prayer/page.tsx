@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge } from '@churchconnect/ui';
+import { HandHeart } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -9,8 +9,12 @@ import {
   Loaded,
   Page,
   Pager,
-  Row,
-  Rows,
+  rowLink,
+  Stat,
+  Stats,
+  Status,
+  Table,
+  Tabs,
   useGet,
   words,
 } from '@/features/admin/kit';
@@ -32,23 +36,22 @@ const STATUSES = ['PENDING', 'ACKNOWLEDGED', 'PRAYING', 'COMPLETED'];
 
 function List({ items }: { items: Request[] }) {
   return (
-    <Rows>
-      {items.map((r) => (
-        <Row key={r.id}>
-          <div>
-            <Link href={`/dashboard/prayer/${r.id}`} className="font-semibold text-brand underline">
-              {r.title}
-            </Link>
-            <p className="text-sm text-muted">
-              {words(r.category)}, {day(r.createdAt)},{' '}
-              {r.visibility === 'PRIVATE' ? 'private' : 'prayer team'}
-              {r.anonymous && ', anonymous'}
-            </p>
-          </div>
-          <Badge tone={r.status === 'PENDING' ? 'plain' : 'ok'}>{words(r.status)}</Badge>
-        </Row>
-      ))}
-    </Rows>
+    <Table
+      caption="Prayer requests"
+      columns={['Request', 'Category', 'Sent', 'Who can read', 'Status']}
+      rows={items.map((r) => ({
+        key: r.id,
+        cells: [
+          <Link key="t" href={`/dashboard/prayer/${r.id}`} className={rowLink}>
+            {r.title}
+          </Link>,
+          words(r.category),
+          day(r.createdAt),
+          `${r.visibility === 'PRIVATE' ? 'Private' : 'Prayer team'}${r.anonymous ? ', anonymous' : ''}`,
+          <Status key="s" value={r.status} />,
+        ],
+      }))}
+    />
   );
 }
 
@@ -67,6 +70,7 @@ export default function PrayerPage() {
   return (
     <Page
       title="Prayer"
+      description="Only pastoral leaders and the person they assign can read a request, unless you share it with the prayer team."
       actions={
         <FormButton
           label="Ask for prayer"
@@ -76,29 +80,23 @@ export default function PrayerPage() {
         />
       }
     >
-      <p className="max-w-prose text-muted">
-        Only pastoral leaders and the person they assign can read a request, unless you share it
-        with the prayer team.
-      </p>
       {team && (
         <section className="grid gap-3">
-          <h2 className="text-xl font-bold">Incoming requests</h2>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-            {['', ...STATUSES].map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={status === s}
-                onClick={() => {
-                  setStatus(s);
-                  setPage(1);
-                }}
-                className="min-h-11 rounded-lg border border-line-strong bg-bg px-3 aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white"
-              >
-                {s ? `${words(s)} (${counts.data?.data[s] ?? 0})` : 'All'}
-              </button>
+          <h2 className="text-lg font-bold">Incoming requests</h2>
+          <Stats>
+            {STATUSES.map((s) => (
+              <Stat key={s} label={words(s)} value={counts.data?.data[s] ?? 0} icon={HandHeart} />
             ))}
-          </div>
+          </Stats>
+          <Tabs
+            label="Filter by status"
+            value={status}
+            onChange={(s) => {
+              setStatus(s);
+              setPage(1);
+            }}
+            items={['', ...STATUSES].map((s) => [s, s ? words(s) : 'All'])}
+          />
           <Loaded query={all} empty="No requests here.">
             {(list) => <List items={list} />}
           </Loaded>
@@ -106,7 +104,7 @@ export default function PrayerPage() {
         </section>
       )}
       <section className="grid gap-3">
-        <h2 className="text-xl font-bold">My requests</h2>
+        <h2 className="text-lg font-bold">My requests</h2>
         <Loaded query={mine} empty="You have not asked for prayer yet.">
           {(list) => <List items={list} />}
         </Loaded>

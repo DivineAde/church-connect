@@ -1,10 +1,9 @@
 'use client';
 
 import { formatDateTime } from '@churchconnect/shared';
-import { Field } from '@churchconnect/ui';
 import { useDeferredValue, useState } from 'react';
 import { actionName } from '@/features/admin/action-name';
-import { Loaded, Page, Pager, Row, Rows, useGet } from '@/features/admin/kit';
+import { Loaded, Page, Pager, SearchInput, Table, useGet } from '@/features/admin/kit';
 
 interface Entry {
   id: string;
@@ -21,33 +20,34 @@ export default function AuditPage() {
     `/audit?${new URLSearchParams({ page: String(page), limit: '30', search: term })}`,
   );
   return (
-    <Page title="Audit log">
-      <p className="max-w-prose text-muted">
-        Who did what, and when. Prayer, counselling and welfare activity is visible only to a super
-        administrator.
-      </p>
-      <Field
+    <Page
+      title="Audit log"
+      description="Who did what, and when. Prayer, counselling and welfare activity is visible only to a super administrator."
+    >
+      <SearchInput
         label="Filter by action, for example users or auth"
-        type="search"
         value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
+        onChange={(v) => {
+          setSearch(v);
           setPage(1);
         }}
       />
       <Loaded query={log} empty="No entries match.">
         {(rows) => (
-          <Rows>
-            {rows.map((r) => (
-              <Row key={r.id}>
-                <div>
-                  <p className="font-medium">{actionName(r.action)}</p>
-                  <p className="text-sm text-muted">{r.by ?? 'System or visitor'}</p>
-                </div>
-                <span className="text-sm text-muted">{formatDateTime(r.at)}</span>
-              </Row>
-            ))}
-          </Rows>
+          <Table
+            caption="Audit log"
+            columns={['Action', 'By', 'When']}
+            rows={rows.map((r) => ({
+              key: r.id,
+              cells: [
+                <span key="a" className="font-bold">
+                  {actionName(r.action)}
+                </span>,
+                r.by ?? 'System or visitor',
+                formatDateTime(r.at),
+              ],
+            }))}
+          />
         )}
       </Loaded>
       <Pager page={page} pages={log.data?.meta?.totalPages} onPage={setPage} />

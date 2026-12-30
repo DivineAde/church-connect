@@ -1,9 +1,9 @@
 'use client';
 
 import { formatDateTime } from '@churchconnect/shared';
-import { Badge, Button } from '@churchconnect/ui';
+import { Button } from '@churchconnect/ui';
 import { useState } from 'react';
-import { Loaded, Page, Pager, Row, Rows, useAction, useGet, words } from '@/features/admin/kit';
+import { Loaded, Page, Pager, Status, Table, useAction, useGet } from '@/features/admin/kit';
 
 interface Delivery {
   id: string;
@@ -19,35 +19,42 @@ export default function EmailPage() {
   const list = useGet<Delivery[]>(`/notifications/deliveries?page=${page}`);
   const action = useAction();
   return (
-    <Page title="Email delivery">
+    <Page title="Email delivery" description="Every message the system has tried to send.">
       <Loaded query={list} empty="No emails yet.">
         {(rows) => (
-          <Rows>
-            {rows.map((d) => (
-              <Row key={d.id}>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold break-words">{d.subject}</p>
-                  <p className="text-sm break-all text-muted">
-                    {d.to}, {formatDateTime(d.createdAt)}, attempts: {d.attempts}
-                  </p>
-                </div>
-                <Badge tone={d.status === 'SENT' ? 'ok' : 'plain'}>{words(d.status)}</Badge>
-                {d.status === 'FAILED' && (
-                  <Button
-                    variant="secondary"
-                    onClick={() =>
-                      action.mutate({
-                        method: 'POST',
-                        path: `/notifications/deliveries/${d.id}/retry`,
-                      })
-                    }
-                  >
-                    Send again
-                  </Button>
-                )}
-              </Row>
-            ))}
-          </Rows>
+          <Table
+            caption="Email delivery"
+            columns={['Subject', 'To', 'Queued', 'Attempts', 'Status']}
+            rows={rows.map((d) => ({
+              key: d.id,
+              cells: [
+                <span key="s" className="font-bold">
+                  {d.subject}
+                </span>,
+                <span key="t" className="break-all">
+                  {d.to}
+                </span>,
+                formatDateTime(d.createdAt),
+                d.attempts,
+                <div key="x" className="flex flex-wrap items-center gap-2">
+                  <Status value={d.status} />
+                  {d.status === 'FAILED' && (
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        action.mutate({
+                          method: 'POST',
+                          path: `/notifications/deliveries/${d.id}/retry`,
+                        })
+                      }
+                    >
+                      Send again
+                    </Button>
+                  )}
+                </div>,
+              ],
+            }))}
+          />
         )}
       </Loaded>
       <Pager page={page} pages={list.data?.meta?.totalPages} onPage={setPage} />

@@ -1,7 +1,7 @@
 'use client';
 
 import { Documents } from '@/features/files/files';
-import { Button, Card } from '@churchconnect/ui';
+import { Button } from '@churchconnect/ui';
 import { useParams } from 'next/navigation';
 import {
   Confirm,
@@ -9,8 +9,9 @@ import {
   FormButton,
   Loaded,
   Page,
-  Row,
-  Rows,
+  Panel,
+  Split,
+  Status,
   useAction,
   useGet,
   words,
@@ -57,96 +58,122 @@ export default function WelfareDetailPage() {
   return (
     <Loaded query={query}>
       {(r) => (
-        <Page title={`${words(r.type)} request`}>
-          <Card className="grid gap-2">
-            <p className="text-lg font-semibold">{words(r.status)}</p>
-            <p className="text-muted">
-              {r.contactName}, {r.contactPhone || 'no phone'}, {day(r.createdAt)}
-            </p>
-            <p className="max-w-prose whitespace-pre-line">{r.details}</p>
-            {r.canAssign && (
-              <p className="text-sm text-muted">
-                Officer: {officers.data?.data.find((o) => o.id === r.officerId)?.name ?? 'None yet'}
-              </p>
-            )}
-          </Card>
-          <div className="flex flex-wrap gap-2">
-            {r.canAssign && !['CLOSED', 'REJECTED'].includes(r.status) && (
-              <FormButton
-                label="Assign officer"
-                specs={[
-                  {
-                    name: 'userId',
-                    label: 'Officer',
-                    type: 'select',
-                    required: true,
-                    options: officers.data?.data.map((o) => [o.id, o.name]),
-                  },
-                ]}
-                values={{ userId: r.officerId }}
-                request={(body) => ({ method: 'POST', path: `/welfare/${id}/assign`, body })}
-              />
-            )}
-            {r.next.map((s) =>
-              s === 'REJECTED' ? (
-                <Confirm
-                  key={s}
-                  label="Reject"
-                  question="The person is told there is an update. This cannot be undone."
-                  onConfirm={() => setStatus(s)}
-                />
-              ) : (
-                <Button key={s} disabled={action.isPending} onClick={() => setStatus(s)}>
-                  {LABELS[s]}
-                </Button>
-              ),
-            )}
-            {r.canWithdraw && (
-              <Confirm
-                label="Withdraw request"
-                question="The request will be closed."
-                onConfirm={() => action.mutate({ method: 'POST', path: `/welfare/${id}/withdraw` })}
-              />
-            )}
-          </div>
-          <section className="grid gap-2">
-            <h2 className="text-xl font-bold">Supporting documents</h2>
-            <p className="text-muted">
-              PDF or photo, up to 5 MB. Only this case team can open them.
-            </p>
-            <Documents
-              purpose="WELFARE_DOCUMENT"
-              ownerId={id}
-              canAdd={!['CLOSED', 'REJECTED'].includes(r.status)}
-            />
-          </section>
-          {r.canNote && (
-            <section className="grid justify-items-start gap-3">
-              <h2 className="text-xl font-bold">Internal notes</h2>
-              <p className="text-muted">The person who asked cannot see these.</p>
-              <FormButton
-                label="Add note"
-                variant="secondary"
-                specs={[{ name: 'note', label: 'Note', type: 'textarea', required: true }]}
-                request={(body) => ({ method: 'POST', path: `/welfare/${id}/notes`, body })}
-              />
-              {r.notes.length > 0 && (
-                <div className="w-full">
-                  <Rows>
-                    {r.notes.map((n) => (
-                      <Row key={n.id}>
-                        <p className="whitespace-pre-line">{n.body}</p>
-                        <span className="text-sm text-muted">
-                          {n.by}, {day(n.at)}
+        <Page title={`${words(r.type)} request`} back={['/dashboard/welfare', 'Welfare']}>
+          <Split
+            aside={
+              <>
+                <Panel title="Progress">
+                  <div className="grid gap-3">
+                    <p className="flex items-center justify-between gap-3 text-sm">
+                      Status
+                      <Status value={r.status} />
+                    </p>
+                    {r.canAssign && (
+                      <p className="flex justify-between gap-3 text-sm">
+                        Officer
+                        <span className="font-medium">
+                          {officers.data?.data.find((o) => o.id === r.officerId)?.name ??
+                            'None yet'}
                         </span>
-                      </Row>
+                      </p>
+                    )}
+                    <div className="grid gap-2">
+                      {r.canAssign && !['CLOSED', 'REJECTED'].includes(r.status) && (
+                        <FormButton
+                          label="Assign officer"
+                          specs={[
+                            {
+                              name: 'userId',
+                              label: 'Officer',
+                              type: 'select',
+                              required: true,
+                              options: officers.data?.data.map((o) => [o.id, o.name]),
+                            },
+                          ]}
+                          values={{ userId: r.officerId }}
+                          request={(body) => ({
+                            method: 'POST',
+                            path: `/welfare/${id}/assign`,
+                            body,
+                          })}
+                        />
+                      )}
+                      {r.next.map((s) =>
+                        s === 'REJECTED' ? (
+                          <Confirm
+                            key={s}
+                            label="Reject"
+                            question="The person is told there is an update. This cannot be undone."
+                            onConfirm={() => setStatus(s)}
+                          />
+                        ) : (
+                          <Button key={s} disabled={action.isPending} onClick={() => setStatus(s)}>
+                            {LABELS[s]}
+                          </Button>
+                        ),
+                      )}
+                      {r.canWithdraw && (
+                        <Confirm
+                          label="Withdraw request"
+                          question="The request will be closed."
+                          onConfirm={() =>
+                            action.mutate({ method: 'POST', path: `/welfare/${id}/withdraw` })
+                          }
+                        />
+                      )}
+                    </div>
+                  </div>
+                </Panel>
+                <History items={r.history} />
+              </>
+            }
+          >
+            <Panel title="The request">
+              <p className="text-sm text-muted">
+                {r.contactName}, {r.contactPhone || 'no phone'}, {day(r.createdAt)}
+              </p>
+              <p className="mt-3 max-w-prose leading-relaxed whitespace-pre-line">{r.details}</p>
+            </Panel>
+            <Panel
+              title="Supporting documents"
+              description="PDF or photo, up to 5 MB. Only this case team can open them."
+            >
+              <Documents
+                purpose="WELFARE_DOCUMENT"
+                ownerId={id}
+                canAdd={!['CLOSED', 'REJECTED'].includes(r.status)}
+              />
+            </Panel>
+            {r.canNote && (
+              <Panel
+                title="Internal notes"
+                description="The person who asked cannot see these."
+                action={
+                  <FormButton
+                    label="Add note"
+                    variant="secondary"
+                    specs={[{ name: 'note', label: 'Note', type: 'textarea', required: true }]}
+                    request={(body) => ({ method: 'POST', path: `/welfare/${id}/notes`, body })}
+                  />
+                }
+              >
+                {r.notes.length === 0 ? (
+                  <p className="text-muted">No notes yet.</p>
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {r.notes.map((n) => (
+                      <li key={n.id} className="py-3">
+                        <p className="whitespace-pre-line">{n.body}</p>
+                        <p className="text-sm text-muted">
+                          {n.by}, {day(n.at)}
+                        </p>
+                      </li>
                     ))}
-                  </Rows>
-                </div>
-              )}
-            </section>
-          )}
-          <History items={r.history} />
+                  </ul>
+                )}
+              </Panel>
+            )}
+          </Split>
         </Page>
       )}
     </Loaded>

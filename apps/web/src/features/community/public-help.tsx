@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { RecordForm, useGet } from '@/features/admin/kit';
+import { SplitFrame } from '@/components/split-frame';
 import { api } from '@/lib/api';
 import { welfareSpecs } from './specs';
 
@@ -10,12 +11,17 @@ export function PublicHelp() {
   const church = useGet<{ name: string }>('/visitors/church');
   const [done, setDone] = useState('');
   return (
-    <div className="min-h-dvh bg-surface px-5 py-10">
-      <main
-        id="main"
-        className="mx-auto grid max-w-md gap-5 rounded-2xl border border-line bg-bg p-6 sm:p-8"
-      >
-        <h1 className="text-3xl font-bold">
+    <SplitFrame
+      title="Tell us what you need, in private."
+      text="A welfare officer checks the details with you and follows the request through."
+      points={[
+        'Seen only by the welfare team',
+        'A welfare officer reviews each request',
+        'Food, medical, school and more',
+      ]}
+    >
+      <div className="grid gap-5">
+        <h1 className="text-4xl font-medium">
           Ask {church.data?.data.name ?? 'our church'} for help
         </h1>
         {done ? (
@@ -26,7 +32,7 @@ export function PublicHelp() {
               For members and neighbours. A welfare officer will check the details with you. We
               cannot promise that every request will be met.
             </p>
-            <p className="rounded-lg bg-surface p-3">
+            <p className="border border-warn/25 bg-warn-soft p-3 text-warn">
               In an emergency where life is at risk, call 112 first.
             </p>
             <RecordForm
@@ -55,7 +61,7 @@ export function PublicHelp() {
             Privacy notice
           </Link>
         </p>
-      </main>
-    </div>
+      </div>
+    </SplitFrame>
   );
 }

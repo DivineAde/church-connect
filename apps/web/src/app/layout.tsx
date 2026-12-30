@@ -1,4 +1,3 @@
-import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/figtree';
 import '@/styles/globals.css';
 import type { Metadata } from 'next';
@@ -19,10 +18,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+        {/* Satoshi, served by Fontshare under its free font licence. */}
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
+        />
+      </head>
       <body className="antialiased">
         <a
           href="#main"
-          className="sr-only rounded-lg bg-lamp p-3 text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+          className="sr-only bg-ink p-3 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
         >
           Skip to content
         </a>

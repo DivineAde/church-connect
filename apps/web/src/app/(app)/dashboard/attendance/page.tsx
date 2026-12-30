@@ -1,6 +1,7 @@
 'use client';
 
 import { formatDateTime } from '@churchconnect/shared';
+import { Badge } from '@churchconnect/ui';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -9,8 +10,8 @@ import {
   options,
   Page,
   Pager,
-  Row,
-  Rows,
+  rowLink,
+  Table,
   useGet,
   words,
 } from '@/features/admin/kit';
@@ -36,6 +37,7 @@ export default function AttendancePage() {
   return (
     <Page
       title="Attendance"
+      description="Open a session, then let members scan or mark them yourself."
       actions={
         (anywhere || leads.length > 0) && (
           <FormButton
@@ -65,24 +67,23 @@ export default function AttendancePage() {
     >
       <Loaded query={sessions} empty="Open a session to start recording attendance.">
         {(list) => (
-          <Rows>
-            {list.map((s) => (
-              <Row key={s.id}>
-                <div>
-                  <Link
-                    href={`/dashboard/attendance/${s.id}`}
-                    className="font-semibold text-brand underline"
-                  >
-                    {s.title}
-                  </Link>
-                  <p className="text-sm text-muted">
-                    {formatDateTime(s.startsAt)}, {s.department ?? words(s.kind)}
-                  </p>
-                </div>
-                <span className="font-semibold">{s.present} present</span>
-              </Row>
-            ))}
-          </Rows>
+          <Table
+            caption="Attendance sessions"
+            columns={['Session', 'When', 'For', 'Present']}
+            rows={list.map((s) => ({
+              key: s.id,
+              cells: [
+                <Link key="t" href={`/dashboard/attendance/${s.id}`} className={rowLink}>
+                  {s.title}
+                </Link>,
+                formatDateTime(s.startsAt),
+                <Badge key="k">{s.department ?? words(s.kind)}</Badge>,
+                <span key="p" className="text-lg font-bold tabular-nums">
+                  {s.present}
+                </span>,
+              ],
+            }))}
+          />
         )}
       </Loaded>
       <Pager page={page} pages={sessions.data?.meta?.totalPages} onPage={setPage} />

@@ -33,27 +33,29 @@ export function available(site: ChurchSite): Section[] {
   return (Object.keys(SECTIONS) as Section[]).filter((s) => has[s]);
 }
 
-const action = 'inline-flex min-h-11 items-center rounded-lg px-5 font-semibold';
-export const primaryLink = `${action} bg-brand text-white hover:brightness-90`;
-export const quietLink = `${action} border border-line-strong bg-bg hover:bg-surface`;
+const action = 'inline-flex min-h-11 items-center px-5 font-medium';
+export const primaryLink = `${action} bg-brand text-white shadow-soft hover:brightness-90`;
+export const quietLink = `${action} border border-line bg-bg shadow-soft hover:bg-surface`;
 
 // Entries sit one level under their section's heading, wherever that section appears.
 type Level = 'h2' | 'h3';
 
 function Entries({ list, level: Heading }: { list: ChurchSite['content']; level: Level }) {
   return (
-    <ul className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((c) => (
-        <li key={c.id} className="bg-bg p-6 last:odd:sm:col-span-2">
-          <Heading className="text-xl font-bold">{c.title}</Heading>
-          {c.subtitle && <p className="font-medium text-brand">{c.subtitle}</p>}
-          {c.body && <p className="mt-2 max-w-prose whitespace-pre-line text-muted">{c.body}</p>}
+        <li key={c.id} data-reveal className="flex flex-col border border-line bg-bg p-2">
+          <div className="bg-surface p-4">
+            {c.subtitle && <p className="text-sm font-medium text-brand">{c.subtitle}</p>}
+            <Heading className="mt-1 text-2xl font-medium">{c.title}</Heading>
+          </div>
+          {c.body && <p className="max-w-prose p-4 whitespace-pre-line text-muted">{c.body}</p>}
           {c.url && (
             <a
               href={c.url}
               rel="noopener noreferrer"
               target="_blank"
-              className="mt-2 inline-flex min-h-11 items-center text-brand underline"
+              className={`${quietLink} mt-auto justify-center`}
             >
               Open {c.title}
             </a>
@@ -75,20 +77,24 @@ export function EventList({
     return <p className="text-muted">No upcoming events have been announced.</p>;
   }
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul className="grid gap-3">
       {events.map((e) => (
-        <li key={e.id} className="flex flex-wrap items-center gap-5 py-5">
+        <li
+          key={e.id}
+          data-reveal
+          className="flex flex-wrap items-center gap-5 border border-line p-4"
+        >
           {e.imageId && (
             // Served by the API, which decides what is public.
             <img
               src={publicFile(e.imageId)}
               alt=""
               loading="lazy"
-              className="h-28 w-44 rounded-lg object-cover max-sm:h-48 max-sm:w-full"
+              className="h-28 w-44 object-cover max-sm:h-48 max-sm:w-full"
             />
           )}
           <div className="min-w-0 flex-1">
-            <Heading className="text-xl font-bold">
+            <Heading className="text-2xl font-medium">
               <Link href={`/church/events/${e.id}`} className="underline-offset-4 hover:underline">
                 {e.title}
               </Link>

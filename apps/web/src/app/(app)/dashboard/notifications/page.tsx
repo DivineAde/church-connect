@@ -1,10 +1,23 @@
 'use client';
 
 import { formatDateTime } from '@churchconnect/shared';
-import { Badge, Button, Card } from '@churchconnect/ui';
+import { Badge, Button, cn } from '@churchconnect/ui';
+import { Bell, CheckCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Loaded, Page, Pager, Row, Rows, useAction, useGet, words } from '@/features/admin/kit';
+import {
+  Loaded,
+  Page,
+  Pager,
+  Panel,
+  Row,
+  Rows,
+  Split,
+  Switch,
+  useAction,
+  useGet,
+  words,
+} from '@/features/admin/kit';
 
 interface Notice {
   id: string;
@@ -27,68 +40,76 @@ export default function NotificationsPage() {
       title="Notifications"
       actions={
         <Button variant="secondary" onClick={() => post('/notifications/read-all')}>
+          <CheckCheck className="size-4" aria-hidden />
           Mark all as read
         </Button>
       }
     >
-      <Loaded query={list} empty="You have no notifications yet.">
-        {(rows) => (
-          <Rows>
-            {rows.map((n) => (
-              <Row key={n.id}>
-                <div className="min-w-0 flex-1">
-                  <Link
-                    href={n.path}
-                    onClick={() => !n.readAt && post(`/notifications/${n.id}/read`)}
-                    className="font-semibold text-brand underline"
-                  >
-                    {n.title}
-                  </Link>{' '}
-                  {!n.readAt && <Badge tone="ok">New</Badge>}
-                  <p className="text-sm text-muted">
-                    {words(n.category)}, {formatDateTime(n.createdAt)}
-                  </p>
+      <Split
+        aside={
+          <Panel
+            title="Also email me about"
+            description="Notices always appear here. Account emails such as password reset are always sent."
+          >
+            <Loaded query={preferences}>
+              {(rows) => (
+                <div className="divide-y divide-line">
+                  {rows.map((p) => (
+                    <Switch
+                      key={p.category}
+                      label={words(p.category)}
+                      checked={p.email}
+                      disabled={action.isPending}
+                      onChange={(email) =>
+                        post('/notifications/preferences', { category: p.category, email })
+                      }
+                    />
+                  ))}
                 </div>
-                {!n.readAt && (
-                  <Button variant="secondary" onClick={() => post(`/notifications/${n.id}/read`)}>
-                    Mark as read
-                  </Button>
-                )}
-              </Row>
-            ))}
-          </Rows>
-        )}
-      </Loaded>
-      <Pager page={page} pages={list.data?.meta?.totalPages} onPage={setPage} />
-      <section className="grid gap-3">
-        <h2 className="text-xl font-bold">Also email me about</h2>
-        <p className="text-muted">
-          Notices always appear here. Account emails such as password reset are always sent.
-        </p>
-        <Loaded query={preferences}>
+              )}
+            </Loaded>
+          </Panel>
+        }
+      >
+        <Loaded query={list} empty="You have no notifications yet.">
           {(rows) => (
-            <Card className="grid gap-1 sm:grid-cols-2">
-              {rows.map((p) => (
-                <label key={p.category} className="flex min-h-11 items-center gap-3">
-                  <input
-                    type="checkbox"
-                    className="size-5 accent-brand"
-                    checked={p.email}
-                    disabled={action.isPending}
-                    onChange={(e) =>
-                      post('/notifications/preferences', {
-                        category: p.category,
-                        email: e.target.checked,
-                      })
-                    }
-                  />
-                  {words(p.category)}
-                </label>
+            <Rows>
+              {rows.map((n) => (
+                <Row key={n.id}>
+                  <span
+                    className={cn(
+                      'grid size-10 shrink-0 place-items-center',
+                      n.readAt ? 'bg-surface text-muted' : 'bg-chart text-white',
+                    )}
+                    aria-hidden
+                  >
+                    <Bell className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={n.path}
+                      onClick={() => !n.readAt && post(`/notifications/${n.id}/read`)}
+                      className="font-bold underline-offset-4 hover:underline"
+                    >
+                      {n.title}
+                    </Link>{' '}
+                    {!n.readAt && <Badge tone="ok">New</Badge>}
+                    <p className="text-sm text-muted">
+                      {words(n.category)}, {formatDateTime(n.createdAt)}
+                    </p>
+                  </div>
+                  {!n.readAt && (
+                    <Button variant="secondary" onClick={() => post(`/notifications/${n.id}/read`)}>
+                      Mark as read
+                    </Button>
+                  )}
+                </Row>
               ))}
-            </Card>
+            </Rows>
           )}
         </Loaded>
-      </section>
+        <Pager page={page} pages={list.data?.meta?.totalPages} onPage={setPage} />
+      </Split>
     </Page>
   );
 }

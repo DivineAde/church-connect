@@ -1,11 +1,25 @@
 'use client';
 
-import { Badge, Button, Card } from '@churchconnect/ui';
+import { formatDateTime } from '@churchconnect/shared';
+import { Badge, Button } from '@churchconnect/ui';
+import { Download, QrCode } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { toCsvFile } from '@/features/admin/download';
-import { Confirm, Loaded, Page, Row, Rows, useAction, useGet } from '@/features/admin/kit';
+import {
+  Avatar,
+  Confirm,
+  Loaded,
+  Page,
+  Panel,
+  Split,
+  Stat,
+  Stats,
+  Table,
+  useAction,
+  useGet,
+} from '@/features/admin/kit';
 import { MemberPicker } from '@/features/admin/member-picker';
 
 interface Session {
@@ -25,18 +39,19 @@ function CheckInCode({ code }: { code: string }) {
     }).then(setSrc);
   }, [code]);
   return (
-    <Card className="grid justify-items-center gap-3 text-center">
-      <h2 className="text-xl font-bold">Scan to check in</h2>
-      {src ? (
-        <img src={src} alt="Check-in QR code" className="w-60" />
-      ) : (
-        <div className="size-60" />
-      )}
-      <p className="max-w-sm text-muted">
-        Members point their phone camera here. It works from one hour before the start until four
-        hours after.
-      </p>
-    </Card>
+    <Panel title="Scan to check in">
+      <div className="grid justify-items-center gap-3 text-center">
+        {src ? (
+          <img src={src} alt="Check-in QR code" className="w-full max-w-72" />
+        ) : (
+          <div className="size-60" />
+        )}
+        <p className="max-w-sm text-sm text-muted">
+          Members point their phone camera here. It works from one hour before the start until four
+          hours after.
+        </p>
+      </div>
+    </Panel>
   );
 }
 
@@ -51,9 +66,12 @@ export default function SessionPage() {
       {(s) => (
         <Page
           title={s.title}
+          back={['/dashboard/attendance', 'Attendance']}
+          description={formatDateTime(s.startsAt)}
           actions={
             <>
-              <Button variant="secondary" onClick={() => setShowCode(!showCode)}>
+              <Button onClick={() => setShowCode(!showCode)}>
+                <QrCode className="size-4" aria-hidden />
                 {showCode ? 'Hide QR code' : 'Show QR code'}
               </Button>
               <Button
@@ -66,46 +84,71 @@ export default function SessionPage() {
                   ])
                 }
               >
+                <Download className="size-4" aria-hidden />
                 Export CSV
               </Button>
             </>
           }
         >
-          {showCode && <CheckInCode code={s.checkInCode} />}
-          <MemberPicker
-            label="Mark a member present"
-            action="Present"
-            onPick={(memberId) =>
-              action.mutate({
-                method: 'POST',
-                path: `/attendance/sessions/${id}/records`,
-                body: { memberId },
-              })
-            }
-          />
-          <h2 className="text-xl font-bold">{s.records.length} present</h2>
-          {s.records.length > 0 && (
-            <Rows>
-              {s.records.map((r) => (
-                <Row key={r.id}>
-                  <p className="font-medium">
-                    {r.name} {r.method === 'QR' && <Badge>QR</Badge>}{' '}
-                    {r.visitor && <Badge>Visitor</Badge>}
-                  </p>
-                  <Confirm
-                    label="Remove"
-                    question={`Remove ${r.name} from this session? The correction is logged.`}
-                    onConfirm={() =>
+          <Stats>
+            <Stat label="Present" value={s.records.length} />
+            <Stat label="Members" value={s.records.filter((r) => !r.visitor).length} />
+            <Stat label="Visitors" value={s.records.filter((r) => r.visitor).length} />
+            <Stat label="By QR code" value={s.records.filter((r) => r.method === 'QR').length} />
+          </Stats>
+          <Split
+            aside={
+              <>
+                {showCode && <CheckInCode code={s.checkInCode} />}
+                <Panel title="Mark by hand">
+                  <MemberPicker
+                    label="Mark a member present"
+                    action="Present"
+                    onPick={(memberId) =>
                       action.mutate({
-                        method: 'DELETE',
-                        path: `/attendance/sessions/${id}/records/${r.id}`,
+                        method: 'POST',
+                        path: `/attendance/sessions/${id}/records`,
+                        body: { memberId },
                       })
                     }
                   />
-                </Row>
-              ))}
-            </Rows>
-          )}
+                </Panel>
+              </>
+            }
+          >
+            {s.records.length === 0 ? (
+              <p className="border border-dashed border-line-strong p-8 text-center text-muted">
+                No one is marked present yet.
+              </p>
+            ) : (
+              <Table
+                caption="Present"
+                columns={['Name', 'Type', 'Recorded', 'Actions']}
+                rows={s.records.map((r) => ({
+                  key: r.id,
+                  cells: [
+                    <span key="n" className="flex items-center gap-3 font-bold">
+                      <Avatar name={r.name} className="size-9" />
+                      {r.name}
+                    </span>,
+                    <Badge key="t">{r.visitor ? 'Visitor' : 'Member'}</Badge>,
+                    r.method === 'QR' ? 'QR code' : 'By hand',
+                    <Confirm
+                      key="x"
+                      label="Remove"
+                      question={`Remove ${r.name} from this session? The correction is logged.`}
+                      onConfirm={() =>
+                        action.mutate({
+                          method: 'DELETE',
+                          path: `/attendance/sessions/${id}/records/${r.id}`,
+                        })
+                      }
+                    />,
+                  ],
+                }))}
+              />
+            )}
+          </Split>
         </Page>
       )}
     </Loaded>

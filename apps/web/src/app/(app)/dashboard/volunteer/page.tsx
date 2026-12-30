@@ -1,17 +1,19 @@
 'use client';
 
 import { formatDateTime } from '@churchconnect/shared';
-import { Badge, Button, Card } from '@churchconnect/ui';
+import { Badge, Button, buttonClass } from '@churchconnect/ui';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
+  Avatar,
   Confirm,
   FormButton,
   Loaded,
   Page,
-  Row,
-  Rows,
   type Spec,
+  Status,
+  Table,
+  Tabs,
   useAction,
   useGet,
   words,
@@ -64,28 +66,26 @@ function Volunteers() {
   return (
     <>
       <section className="grid gap-3">
-        <h2 className="text-xl font-bold">Volunteers</h2>
+        <h2 className="text-lg font-bold">Volunteers</h2>
         <Loaded query={list} empty="Nobody has registered yet.">
           {(rows) => (
-            <Rows>
-              {rows.map((v) => (
-                <Row key={v.userId}>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">
-                      {v.name}{' '}
-                      <Badge tone={v.status === 'APPROVED' ? 'ok' : 'plain'}>
-                        {words(v.status)}
-                      </Badge>
-                    </p>
-                    <p className="text-sm text-muted">
-                      {v.phone}, free: {v.availability}
-                    </p>
-                    <p className="text-sm">
-                      {v.skills}
-                      {v.interests && `. Interested in: ${v.interests}`}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
+            <Table
+              caption="Volunteers"
+              columns={['Name', 'Skills and interests', 'Free', 'Status', 'Actions']}
+              rows={rows.map((v) => ({
+                key: v.userId,
+                cells: [
+                  <span key="n" className="flex items-center gap-3">
+                    <Avatar name={v.name} className="size-9" />
+                    <span>
+                      <span className="block font-bold">{v.name}</span>
+                      <span className="text-muted">{v.phone}</span>
+                    </span>
+                  </span>,
+                  `${v.skills}${v.interests ? `. Interested in: ${v.interests}` : ''}`,
+                  v.availability,
+                  <Status key="s" value={v.status} />,
+                  <div key="a" className="flex flex-wrap gap-2">
                     {v.status !== 'APPROVED' && (
                       <Button disabled={action.isPending} onClick={() => set(v.userId, 'APPROVED')}>
                         Approve
@@ -105,43 +105,41 @@ function Volunteers() {
                         onConfirm={() => set(v.userId, 'INACTIVE')}
                       />
                     )}
-                  </div>
-                </Row>
-              ))}
-            </Rows>
+                  </div>,
+                ],
+              }))}
+            />
           )}
         </Loaded>
       </section>
-      <section className="grid justify-items-start gap-3">
-        <h2 className="text-xl font-bold">Service hours</h2>
-        <Button
-          variant="secondary"
-          disabled={!report.data?.data.length}
-          onClick={() =>
-            toCsvFile('service-hours.csv', [
-              ['Name', 'Shifts', 'Hours'],
-              ...report.data!.data.map((r) => [r.name, String(r.shifts), String(r.hours)]),
-            ])
-          }
-        >
-          Export CSV
-        </Button>
-        <div className="w-full">
-          <Loaded query={report} empty="No attendance has been recorded.">
-            {(rows) => (
-              <Rows>
-                {rows.map((r) => (
-                  <Row key={r.userId}>
-                    <span>{r.name}</span>
-                    <span className="text-muted">
-                      {r.shifts} {r.shifts === 1 ? 'shift' : 'shifts'}, {r.hours} hours
-                    </span>
-                  </Row>
-                ))}
-              </Rows>
-            )}
-          </Loaded>
+      <section className="grid gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">Service hours</h2>
+          <Button
+            variant="secondary"
+            disabled={!report.data?.data.length}
+            onClick={() =>
+              toCsvFile('service-hours.csv', [
+                ['Name', 'Shifts', 'Hours'],
+                ...report.data!.data.map((r) => [r.name, String(r.shifts), String(r.hours)]),
+              ])
+            }
+          >
+            Export CSV
+          </Button>
         </div>
+        <Loaded query={report} empty="No attendance has been recorded.">
+          {(rows) => (
+            <Table
+              caption="Service hours"
+              columns={['Name', 'Shifts', 'Hours']}
+              rows={rows.map((r) => ({
+                key: r.userId,
+                cells: [<b key="n">{r.name}</b>, r.shifts, r.hours],
+              }))}
+            />
+          )}
+        </Loaded>
       </section>
     </>
   );
@@ -176,66 +174,83 @@ export default function VolunteerPage() {
   return (
     <Page
       title="Volunteering"
+      description="Sign up to serve, and see the hours you have given."
       actions={
-        <>
-          <Button
-            variant="secondary"
-            onClick={() => setWhen(when === 'upcoming' ? 'past' : 'upcoming')}
-          >
-            {when === 'upcoming' ? 'Show past' : 'Show upcoming'}
-          </Button>
-          {(manage || led.length > 0) && (
-            <FormButton
-              label="Add opportunity"
-              specs={specs}
-              request={(body) => ({ method: 'POST', path: '/volunteers/opportunities', body })}
-            />
-          )}
-        </>
+        (manage || led.length > 0) && (
+          <FormButton
+            label="Add opportunity"
+            specs={specs}
+            request={(body) => ({ method: 'POST', path: '/volunteers/opportunities', body })}
+          />
+        )
       }
     >
       <Loaded query={mine}>
         {(m) => (
-          <Card className="grid justify-items-start gap-2">
-            <p className="font-semibold">
+          <div className="grad-dusk on-ink relative flex flex-wrap items-center justify-between gap-4 overflow-hidden p-6 text-white sm:p-8">
+            <div className="dots-light absolute inset-0 opacity-40" aria-hidden />
+            <p className="relative max-w-md text-2xl font-medium">
               {!m.profile
                 ? 'Join the volunteer team'
                 : m.profile.status === 'APPROVED'
                   ? `You are an approved volunteer, with ${m.hours} service hours.`
                   : `Your registration is ${words(m.profile.status).toLowerCase()}.`}
             </p>
-            <FormButton
-              label={m.profile ? 'Update my details' : 'Register to volunteer'}
-              variant={m.profile ? 'secondary' : 'primary'}
-              specs={profileSpecs}
-              values={{ ...m.profile }}
-              request={(body) => ({ method: 'POST', path: '/volunteers/me', body })}
-            />
-          </Card>
+            <div className="relative [&>button]:bg-white [&>button]:text-ink [&>button]:shadow-none">
+              <FormButton
+                label={m.profile ? 'Update my details' : 'Register to volunteer'}
+                variant="secondary"
+                specs={profileSpecs}
+                values={{ ...m.profile }}
+                request={(body) => ({ method: 'POST', path: '/volunteers/me', body })}
+              />
+            </div>
+          </div>
         )}
       </Loaded>
+      <Tabs
+        label="Which opportunities"
+        value={when}
+        onChange={setWhen}
+        items={[
+          ['upcoming', 'Upcoming'],
+          ['past', 'Past'],
+        ]}
+      />
       <section className="grid gap-3">
-        <h2 className="text-xl font-bold">
+        <h2 className="text-lg font-bold">
           {when === 'upcoming' ? 'Opportunities' : 'Past opportunities'}
         </h2>
         <Loaded query={opportunities} empty="Nothing here yet.">
           {(list) => (
-            <div className="grid gap-4">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               {list.map((o) => {
                 const full = Boolean(o.places && o.filled >= o.places);
                 return (
-                  <Card key={o.id} className="grid gap-2">
+                  <article
+                    key={o.id}
+                    data-reveal
+                    className="grid min-w-0 content-start gap-3 border border-line bg-bg p-5"
+                  >
                     <h3 className="text-lg font-bold">
-                      {o.title} {o.cancelledAt && <Badge>Cancelled</Badge>}
+                      {o.title} {o.cancelledAt && <Badge tone="danger">Cancelled</Badge>}
                     </h3>
-                    <p className="text-muted">
+                    <p className="text-sm text-muted">
                       {formatDateTime(o.startsAt)}, {o.location}
                     </p>
                     <p className="whitespace-pre-line">{o.description}</p>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm font-medium">
                       {o.filled} signed up{o.places ? ` of ${o.places} needed` : ''}
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    {o.places && (
+                      <div className="h-1.5 bg-line" aria-hidden>
+                        <div
+                          className="h-full bg-chart"
+                          style={{ width: `${Math.min(100, (o.filled / o.places) * 100)}%` }}
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                       {!o.cancelledAt &&
                         when === 'upcoming' &&
                         (o.joined ? (
@@ -268,7 +283,7 @@ export default function VolunteerPage() {
                         <>
                           <Link
                             href={`/dashboard/volunteer/${o.id}`}
-                            className="inline-flex min-h-11 items-center px-2 text-brand underline"
+                            className={buttonClass('secondary')}
                           >
                             Volunteers and attendance
                           </Link>
@@ -301,7 +316,7 @@ export default function VolunteerPage() {
                         </>
                       )}
                     </div>
-                  </Card>
+                  </article>
                 );
               })}
             </div>
@@ -309,29 +324,30 @@ export default function VolunteerPage() {
         </Loaded>
       </section>
       <section className="grid gap-3">
-        <h2 className="text-xl font-bold">My participation</h2>
+        <h2 className="text-lg font-bold">My participation</h2>
         <Loaded query={mine}>
           {(m) =>
             m.shifts.length === 0 ? (
-              <p className="text-muted">Your shifts will appear here.</p>
+              <p className="border border-dashed border-line-strong p-6 text-muted">
+                Your shifts will appear here.
+              </p>
             ) : (
-              <Rows>
-                {m.shifts.map((s) => (
-                  <Row key={s.id}>
-                    <span>
-                      {s.title}
-                      <span className="block text-sm text-muted">{formatDateTime(s.startsAt)}</span>
-                    </span>
-                    <span className="text-muted">
-                      {s.cancelled
-                        ? 'Cancelled'
-                        : s.status === 'ATTENDED'
-                          ? `${s.hours} hours`
-                          : words(s.status)}
-                    </span>
-                  </Row>
-                ))}
-              </Rows>
+              <Table
+                caption="My participation"
+                columns={['Shift', 'When', 'Outcome']}
+                rows={m.shifts.map((s) => ({
+                  key: s.id,
+                  cells: [
+                    <b key="t">{s.title}</b>,
+                    formatDateTime(s.startsAt),
+                    s.cancelled
+                      ? 'Cancelled'
+                      : s.status === 'ATTENDED'
+                        ? `${s.hours} hours`
+                        : words(s.status),
+                  ],
+                }))}
+              />
             )
           }
         </Loaded>

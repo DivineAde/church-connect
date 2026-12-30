@@ -7,8 +7,6 @@ import {
   FormButton,
   Loaded,
   Page,
-  Row,
-  Rows,
   type Spec,
   useAction,
   useGet,
@@ -70,6 +68,7 @@ export default function AnnouncementsPage() {
   return (
     <Page
       title="Announcements"
+      description="News for the whole church or one department."
       actions={
         canPost && (
           <FormButton
@@ -83,7 +82,7 @@ export default function AnnouncementsPage() {
     >
       <Loaded query={list} empty="Nothing has been announced yet.">
         {(rows) => (
-          <Rows>
+          <div className="grid gap-4">
             {rows.map((a) => {
               const state = !a.publishAt
                 ? 'Draft'
@@ -93,19 +92,26 @@ export default function AnnouncementsPage() {
                     ? 'Expired'
                     : 'Published';
               return (
-                <Row key={a.id}>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">
-                      {a.title}{' '}
-                      {a.canManage && (
-                        <Badge tone={state === 'Published' ? 'ok' : 'plain'}>{state}</Badge>
-                      )}
-                    </p>
+                <article
+                  key={a.id}
+                  data-reveal
+                  className="grid min-w-0 border border-line bg-bg md:grid-cols-[13rem_1fr]"
+                >
+                  <div className="grid content-start gap-2 border-line bg-surface p-5 max-md:border-b md:border-r">
+                    <p className="font-bold">{a.department ?? 'Whole church'}</p>
                     <p className="text-sm text-muted">
-                      {a.department ?? 'Whole church'}
-                      {a.publishAt && `, ${formatDateTime(a.publishAt)}`}
+                      {a.publishAt ? formatDateTime(a.publishAt) : 'Not scheduled'}
                     </p>
-                    <p className="mt-1 whitespace-pre-line">{a.body}</p>
+                    <p className="flex flex-wrap gap-1">
+                      {a.canManage && (
+                        <Badge tone={state === 'Published' ? 'ok' : 'warn'}>{state}</Badge>
+                      )}
+                      {a.isPublic && <Badge>On the website</Badge>}
+                    </p>
+                  </div>
+                  <div className="min-w-0 p-5">
+                    <h2 className="text-xl font-bold">{a.title}</h2>
+                    <p className="mt-2 max-w-prose leading-relaxed whitespace-pre-line">{a.body}</p>
                     {a.canManage ? (
                       <details className="mt-2">
                         <summary className="min-h-11 cursor-pointer py-2 font-medium">
@@ -120,34 +126,34 @@ export default function AnnouncementsPage() {
                         ))}
                       </p>
                     )}
+                    {a.canManage && canPost && (
+                      <div className="mt-4 flex gap-2 border-t border-line pt-4">
+                        <FormButton
+                          label="Edit"
+                          title="Edit announcement"
+                          variant="secondary"
+                          specs={specs}
+                          values={{ ...a }}
+                          request={(body) => ({
+                            method: 'PATCH',
+                            path: `/announcements/${a.id}`,
+                            body,
+                          })}
+                        />
+                        <Confirm
+                          label="Delete"
+                          question="This removes the announcement for everyone."
+                          onConfirm={() =>
+                            action.mutate({ method: 'DELETE', path: `/announcements/${a.id}` })
+                          }
+                        />
+                      </div>
+                    )}
                   </div>
-                  {a.canManage && canPost && (
-                    <div className="flex gap-2">
-                      <FormButton
-                        label="Edit"
-                        title="Edit announcement"
-                        variant="secondary"
-                        specs={specs}
-                        values={{ ...a }}
-                        request={(body) => ({
-                          method: 'PATCH',
-                          path: `/announcements/${a.id}`,
-                          body,
-                        })}
-                      />
-                      <Confirm
-                        label="Delete"
-                        question="This removes the announcement for everyone."
-                        onConfirm={() =>
-                          action.mutate({ method: 'DELETE', path: `/announcements/${a.id}` })
-                        }
-                      />
-                    </div>
-                  )}
-                </Row>
+                </article>
               );
             })}
-          </Rows>
+          </div>
         )}
       </Loaded>
     </Page>

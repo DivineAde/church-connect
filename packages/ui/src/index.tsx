@@ -5,15 +5,17 @@ export const cn = (...classes: (string | false | null | undefined)[]) =>
   classes.filter(Boolean).join(' ');
 
 const variants = {
-  primary: 'bg-brand text-white hover:bg-brand-strong',
-  secondary: 'border border-line-strong bg-bg text-ink hover:bg-surface',
-  lamp: 'bg-lamp text-ink hover:brightness-95',
+  primary: 'btn-ink',
+  secondary: 'border border-line bg-bg text-ink shadow-soft hover:bg-surface',
+  ghost: 'text-ink hover:bg-surface',
+  danger: 'border border-danger bg-bg text-danger hover:bg-danger-soft',
+  light: 'bg-white text-ink shadow-lift hover:bg-surface',
 };
 
 export function buttonClass(variant: keyof typeof variants = 'primary', className?: string) {
   return cn(
-    'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-5 font-semibold',
-    'transition active:translate-y-px disabled:cursor-default disabled:opacity-60',
+    'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-5 text-[0.9375rem] font-medium',
+    'transition active:translate-y-px disabled:cursor-default disabled:opacity-55',
     variants[variant],
     className,
   );
@@ -28,27 +30,32 @@ export function Button({
   return <button type={type} className={buttonClass(variant, className)} {...props} />;
 }
 
+/** The look shared by every text box, list box and text area. */
+export const controlClass = (invalid?: boolean) =>
+  cn(
+    'min-h-11 w-full border bg-bg px-3 text-ink placeholder:text-muted',
+    invalid ? 'border-danger' : 'border-line-strong',
+  );
+
 export function Field({
   label,
   error,
   hint,
+  className,
   ...props
 }: ComponentProps<'input'> & { label: string; error?: string; hint?: string }) {
   const id = useId();
   const note = error ?? hint;
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="font-medium">
+    <div className="grid content-start gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={note ? `${id}-note` : undefined}
-        className={cn(
-          'min-h-11 w-full rounded-lg border bg-bg px-3',
-          error ? 'border-danger' : 'border-line-strong',
-        )}
+        className={cn(controlClass(Boolean(error)), className)}
         {...props}
       />
       {note && (
@@ -61,21 +68,28 @@ export function Field({
 }
 
 export function Card({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('rounded-xl border border-line bg-bg p-6', className)} {...props} />;
+  return <div className={cn('border border-line bg-bg p-5 sm:p-6', className)} {...props} />;
 }
+
+const tones = {
+  plain: 'border-line bg-surface text-muted',
+  ok: 'border-ok/20 bg-ok-soft text-ok',
+  warn: 'border-warn/25 bg-warn-soft text-warn',
+  danger: 'border-danger/20 bg-danger-soft text-danger',
+};
 
 export function Badge({
   children,
   tone = 'plain',
 }: {
   children: ReactNode;
-  tone?: 'plain' | 'ok';
+  tone?: keyof typeof tones;
 }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap',
-        tone === 'ok' ? 'bg-ok-soft text-ok' : 'bg-surface text-muted',
+        'inline-block border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        tones[tone],
       )}
     >
       {children}
@@ -87,14 +101,14 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cn('animate-pulse rounded-md bg-line motion-reduce:animate-none', className)}
+      className={cn('animate-pulse bg-line motion-reduce:animate-none', className)}
     />
   );
 }
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <div role="alert" className="rounded-lg bg-danger-soft p-3 text-danger">
+    <div role="alert" className="border border-danger/25 bg-danger-soft p-3 text-danger">
       {children}
     </div>
   );

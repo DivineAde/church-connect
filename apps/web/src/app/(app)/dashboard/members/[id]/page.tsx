@@ -1,15 +1,17 @@
 'use client';
 
-import { Card } from '@churchconnect/ui';
+import { Badge } from '@churchconnect/ui';
 import { useParams } from 'next/navigation';
 import {
   Confirm,
   day,
+  Facts,
   FormButton,
   Loaded,
   Page,
-  Row,
-  Rows,
+  Panel,
+  Split,
+  Status,
   useAction,
   useGet,
   words,
@@ -47,6 +49,7 @@ export default function MemberPage() {
       {(m) => (
         <Page
           title={`${m.firstName} ${m.lastName}`}
+          back={['/dashboard/members', 'Members']}
           actions={
             <>
               {can('members.update') && (
@@ -72,66 +75,80 @@ export default function MemberPage() {
             </>
           }
         >
-          <ImageField
-            purpose="MEMBER_PHOTO"
-            ownerId={id}
-            alt={`${m.firstName} ${m.lastName}`}
-            canEdit={Boolean(can('members.update'))}
-          />
-          <Card>
-            <dl className="grid gap-4 sm:grid-cols-2">
-              {[
-                ['Member number', m.number],
-                ['Status', words(m.status)],
+          <Split
+            aside={
+              <>
+                <Panel title="Profile">
+                  <div className="grid justify-items-start gap-4">
+                    <ImageField
+                      purpose="MEMBER_PHOTO"
+                      ownerId={id}
+                      alt={`${m.firstName} ${m.lastName}`}
+                      canEdit={Boolean(can('members.update'))}
+                      className="size-40"
+                    />
+                    <p className="font-bold">{m.number}</p>
+                    <Status value={m.status} />
+                  </div>
+                </Panel>
+                <Panel title="Membership history">
+                  <ol className="grid">
+                    {m.history.map((h) => (
+                      <li
+                        key={h.id}
+                        className="relative border-l border-line-strong pb-4 pl-5 last:border-transparent last:pb-0"
+                      >
+                        <span className="absolute top-1.5 -left-1 size-2 bg-ink" aria-hidden />
+                        <p className="font-medium">{words(h.toStatus)}</p>
+                        <p className="text-sm text-muted">{day(h.createdAt)}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </Panel>
+              </>
+            }
+          >
+            <Facts
+              items={[
                 ['Phone', m.phone],
                 ['Email', m.email],
                 ['Gender', m.gender && words(m.gender)],
                 ['Date of birth', m.dateOfBirth && day(m.dateOfBirth)],
                 ['Joined', m.joinedAt && day(m.joinedAt)],
                 ['Address', m.address],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-sm text-muted">{k}</dt>
-                  <dd className="font-medium break-words">{v || 'Not recorded'}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
-          <h2 className="text-xl font-bold">Departments</h2>
-          {m.departments.length ? (
-            <Rows>
-              {m.departments.map((d) => (
-                <Row key={d.department.id}>
-                  <span>{d.department.name}</span>
-                  <span className="text-muted">{d.isLeader ? 'Leader' : 'Member'}</span>
-                </Row>
-              ))}
-            </Rows>
-          ) : (
-            <p className="text-muted">Not in a department.</p>
-          )}
-          <h2 className="text-xl font-bold">Recent attendance</h2>
-          {m.attendance.length ? (
-            <Rows>
-              {m.attendance.map((a) => (
-                <Row key={a.id}>
-                  <span>{a.session.title}</span>
-                  <span className="text-muted">{day(a.session.startsAt)}</span>
-                </Row>
-              ))}
-            </Rows>
-          ) : (
-            <p className="text-muted">No attendance recorded.</p>
-          )}
-          <h2 className="text-xl font-bold">Membership history</h2>
-          <Rows>
-            {m.history.map((h) => (
-              <Row key={h.id}>
-                <span>{words(h.toStatus)}</span>
-                <span className="text-muted">{day(h.createdAt)}</span>
-              </Row>
-            ))}
-          </Rows>
+              ]}
+            />
+            <Panel title="Departments">
+              {m.departments.length ? (
+                <ul className="divide-y divide-line">
+                  {m.departments.map((d) => (
+                    <li key={d.department.id} className="flex justify-between gap-3 py-3">
+                      <span className="font-medium">{d.department.name}</span>
+                      <Badge tone={d.isLeader ? 'ok' : 'plain'}>
+                        {d.isLeader ? 'Leader' : 'Member'}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted">Not in a department.</p>
+              )}
+            </Panel>
+            <Panel title="Recent attendance">
+              {m.attendance.length ? (
+                <ul className="divide-y divide-line">
+                  {m.attendance.map((a) => (
+                    <li key={a.id} className="flex justify-between gap-3 py-3">
+                      <span className="font-medium">{a.session.title}</span>
+                      <span className="text-muted">{day(a.session.startsAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted">No attendance recorded.</p>
+              )}
+            </Panel>
+          </Split>
         </Page>
       )}
     </Loaded>

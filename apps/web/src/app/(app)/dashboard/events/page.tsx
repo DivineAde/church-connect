@@ -1,7 +1,7 @@
 'use client';
 
 import { formatDateTime } from '@churchconnect/shared';
-import { Badge, Button, Card } from '@churchconnect/ui';
+import { Button } from '@churchconnect/ui';
 import { useState } from 'react';
 import {
   Confirm,
@@ -13,9 +13,10 @@ import {
   Row,
   Rows,
   type Spec,
+  Status,
+  Tabs,
   useAction,
   useGet,
-  words,
 } from '@/features/admin/kit';
 import { ImageField, Picture } from '@/features/files/files';
 import { useMe } from '@/features/auth/use-me';
@@ -97,35 +98,54 @@ export default function EventsPage() {
   return (
     <Page
       title="Events"
+      description="Programmes, registrations and check-in."
       actions={
-        <>
-          <Button
-            variant="secondary"
-            onClick={() => setWhen(when === 'upcoming' ? 'past' : 'upcoming')}
-          >
-            {when === 'upcoming' ? 'Show past events' : 'Show upcoming'}
-          </Button>
-          {manage && (
-            <FormButton
-              label="Add event"
-              specs={specs}
-              request={(body) => ({ method: 'POST', path: '/events', body })}
-            />
-          )}
-        </>
+        manage && (
+          <FormButton
+            label="Add event"
+            specs={specs}
+            request={(body) => ({ method: 'POST', path: '/events', body })}
+          />
+        )
       }
     >
+      <Tabs
+        label="Which events"
+        value={when}
+        onChange={setWhen}
+        items={[
+          ['upcoming', 'Upcoming'],
+          ['past', 'Past'],
+        ]}
+      />
       <Loaded
         query={events}
         empty={when === 'upcoming' ? 'No upcoming events.' : 'No past events.'}
       >
         {(list) => (
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {list.map((e) => (
-              <Card key={e.id} className="grid gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-xl font-bold">{e.title}</h2>
-                  <Badge tone={e.status === 'PUBLISHED' ? 'ok' : 'plain'}>{words(e.status)}</Badge>
+              <article
+                key={e.id}
+                data-reveal
+                className="grid min-w-0 content-start gap-4 border border-line bg-bg p-5"
+              >
+                <div className="flex items-start gap-4">
+                  <p className="grid size-16 shrink-0 place-content-center bg-chart text-center text-white">
+                    <span className="text-2xl leading-none font-bold">
+                      {new Date(e.startsAt).getDate()}
+                    </span>
+                    <span className="text-xs">
+                      {new Date(e.startsAt).toLocaleDateString('en-NG', { month: 'short' })}
+                    </span>
+                  </p>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-xl font-bold break-words">{e.title}</h2>
+                    <p className="text-sm text-muted">
+                      {formatDateTime(e.startsAt)}, {e.location}
+                    </p>
+                  </div>
+                  <Status value={e.status} />
                 </div>
                 {e.imageId && !manage && <Picture id={e.imageId} alt="" className="h-48 w-full" />}
                 {manage && (
@@ -137,14 +157,23 @@ export default function EventsPage() {
                     className="h-28 w-48"
                   />
                 )}
-                <p className="text-muted">
-                  {formatDateTime(e.startsAt)}, {e.location}
-                </p>
                 <p className="whitespace-pre-line">{e.description}</p>
-                <p className="text-sm text-muted">
-                  {e.registeredCount} registered{e.capacity ? ` of ${e.capacity} places` : ''}
-                </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid gap-1.5">
+                  <p className="text-sm font-medium">
+                    {e.registeredCount} registered{e.capacity ? ` of ${e.capacity} places` : ''}
+                  </p>
+                  {e.capacity && (
+                    <div className="h-1.5 bg-line" aria-hidden>
+                      <div
+                        className="h-full bg-chart"
+                        style={{
+                          width: `${Math.min(100, (e.registeredCount / e.capacity) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2 border-t border-line pt-4">
                   {e.status === 'PUBLISHED' &&
                     when === 'upcoming' &&
                     (e.registered ? (
@@ -216,7 +245,7 @@ export default function EventsPage() {
                     </>
                   )}
                 </div>
-              </Card>
+              </article>
             ))}
           </div>
         )}

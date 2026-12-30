@@ -31,9 +31,9 @@ export function Picture({ id, alt, className }: { id: string; alt: string; class
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [file.data]);
-  if (!url) return <div className={cn('rounded-lg bg-surface', className)} aria-hidden />;
+  if (!url) return <div className={cn('bg-surface', className)} aria-hidden />;
   // next/image cannot optimise a blob that only this signed-in browser can read.
-  return <img src={url} alt={alt} className={cn('rounded-lg object-cover', className)} />;
+  return <img src={url} alt={alt} className={cn('object-cover', className)} />;
 }
 
 export function UploadButton({

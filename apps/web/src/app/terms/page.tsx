@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LegalPage } from '@/components/legal-page';
+import { SiteFrame } from '@/components/site-frame';
 
 export const metadata: Metadata = { title: 'Terms of use' };
 
@@ -24,20 +25,12 @@ const PARTS = [
 
 export default function TermsPage() {
   return (
-    <main id="main" className="mx-auto grid max-w-2xl gap-6 px-5 py-16">
-      <h1 className="text-4xl font-bold">Terms of use</h1>
-      <p className="rounded-lg bg-surface p-4">
-        Draft. The church leadership should review and approve these before real members register.
-      </p>
-      {PARTS.map(([heading, text]) => (
-        <section key={heading}>
-          <h2 className="text-xl font-bold">{heading}</h2>
-          <p className="mt-2 leading-relaxed text-muted">{text}</p>
-        </section>
-      ))}
-      <Link href="/privacy" className="inline-flex min-h-11 items-center text-brand underline">
-        Privacy notice
-      </Link>
-    </main>
+    <SiteFrame>
+      <LegalPage
+        title="Terms of use"
+        draft="Draft. The church leadership should review and approve these before real members register."
+        parts={PARTS}
+      />
+    </SiteFrame>
   );
 }

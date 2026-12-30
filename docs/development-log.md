@@ -210,3 +210,29 @@ The web app forwards `/api/v1` to the API so cookies stay first-party, and passe
 address with a shared secret so rate limits are not shared. Email can go over SMTP; Resend remains.
 All 7 browser tests passed through the forwarding setup locally. Not run: Vercel, Render, Neon,
 Brevo, a real S3 bucket, or `prisma migrate deploy` against these migrations.
+
+## Interface redesign (30 December 2026)
+
+Every web screen rebuilt to the samples supplied: square corners, a logo with no backing shape,
+Satoshi type, scroll animations on the public pages, two-panel sign-in and public forms, and a
+dashboard with a grouped, collapsible sidebar, page search, stat cards, tables that stack on phones
+and two-column record pages. No API, permission or database change. New dependency: `lucide-react`.
+
+- Satoshi loads from Fontshare's stylesheet; the font files are not kept in the repository. Figtree
+  stands in if it cannot load.
+- The landing page holds no invented reviews, prices, client logos or photographs. The dashboard
+  picture on it is a drawing with sample figures.
+- Account lists five sessions until asked for all, and names each device briefly.
+- The theme toggle and avatar stack in the dashboard sample are not reproduced: there is no dark
+  theme or live presence behind them.
+
+### Verified locally
+
+Format, lint, typecheck, unit and API tests, production build and the 7 browser tests. Record pages,
+dialogs, menus and the phone drawer were also checked with axe and by eye.
+
+### Outstanding
+
+- Satoshi itself was not seen: the build machine cannot reach Fontshare, so screenshots show Figtree.
+- Not tried on a physical phone, or in Safari or Firefox.
+- Member, usher and other limited-role views were not looked at individually after the redesign.

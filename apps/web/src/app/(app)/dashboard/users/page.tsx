@@ -6,7 +6,19 @@ import { Alert, Badge, Button, Field, Skeleton } from '@churchconnect/ui';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDeferredValue, useState } from 'react';
 import { toast } from 'sonner';
-import { Confirm, Loaded, Modal, Row, Rows, useGet } from '@/features/admin/kit';
+import {
+  Avatar,
+  Confirm,
+  Loaded,
+  Modal,
+  Page,
+  Pager,
+  Row,
+  Rows,
+  SearchInput,
+  Table,
+  useGet,
+} from '@/features/admin/kit';
 import { actionName } from '@/features/admin/action-name';
 import { useMe } from '@/features/auth/use-me';
 import { roleName } from '@/features/users/role-name';
@@ -139,24 +151,26 @@ function RoleEditor({ user, onClose }: { user: UserSummary; onClose: () => void 
   });
 
   return (
-    <form
-      className="grid w-full gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate();
-      }}
-    >
-      {save.isError && <Alert>{save.error.message}</Alert>}
-      <RoleBoxes roles={roles} onChange={setRoles} legend={`Roles for ${user.name}`} />
-      <div className="flex gap-2">
-        <Button type="submit" disabled={save.isPending || roles.length === 0}>
-          {save.isPending ? 'Saving' : 'Save roles'}
-        </Button>
-        <Button variant="secondary" onClick={onClose}>
-          Cancel
-        </Button>
-      </div>
-    </form>
+    <Modal title={`Roles for ${user.name}`} onClose={onClose}>
+      <form
+        className="grid gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
+        {save.isError && <Alert>{save.error.message}</Alert>}
+        <RoleBoxes roles={roles} onChange={setRoles} legend={`Roles for ${user.name}`} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={save.isPending || roles.length === 0}>
+            {save.isPending ? 'Saving' : 'Save roles'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
@@ -164,7 +178,7 @@ export default function UsersPage() {
   const { data: me } = useMe();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<UserSummary | null>(null);
   const [viewing, setViewing] = useState<UserSummary | null>(null);
   const client = useQueryClient();
   const action = useMutation({
@@ -192,111 +206,95 @@ export default function UsersPage() {
   const meta = users.data?.meta;
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Users</h1>
-        <Invite />
-      </div>
-      <Field
+    <Page title="Users" description="Accounts, roles and signed-in devices." actions={<Invite />}>
+      <SearchInput
         label="Search by name or email"
-        type="search"
         value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
+        onChange={(v) => {
+          setSearch(v);
           setPage(1);
         }}
       />
-      <div className="rounded-xl border border-line bg-bg">
-        {users.isPending && (
-          <div className="grid gap-3 p-5">
-            {[1, 2, 3].map((n) => (
-              <Skeleton key={n} className="h-14" />
-            ))}
-          </div>
-        )}
-        {users.isError && (
-          <div className="grid justify-items-start gap-3 p-5">
-            <Alert>{users.error.message}</Alert>
-            <Button onClick={() => void users.refetch()}>Try again</Button>
-          </div>
-        )}
-        {users.data?.data.length === 0 && (
-          <p className="p-5 text-muted">No users match that search.</p>
-        )}
-        <ul className="divide-y divide-line">
-          {users.data?.data.map((u) => (
-            <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div className="min-w-0">
-                <p className="font-semibold">{u.name}</p>
-                <p className="break-all text-sm text-muted">{u.email}</p>
-                <p className="mt-2 flex flex-wrap gap-1">
-                  {u.roles.map((r) => (
-                    <Badge key={r}>{roleName(r)}</Badge>
-                  ))}
-                  {!u.verified && <Badge>Email not verified</Badge>}
-                  {!u.active && <Badge>Deactivated</Badge>}
-                </p>
-              </div>
-              {editing === u.id ? (
-                <RoleEditor user={u} onClose={() => setEditing(null)} />
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="secondary" onClick={() => setViewing(u)}>
-                    Activity
-                  </Button>
-                  {u.id !== me?.id && (
-                    <>
-                      <Button variant="secondary" onClick={() => setEditing(u.id)}>
-                        Edit roles
-                      </Button>
-                      <Confirm
-                        label="Sign out devices"
-                        question={`${u.name} will need to sign in again everywhere.`}
-                        onConfirm={() =>
-                          action.mutate({ method: 'POST', path: `/users/${u.id}/revoke-sessions` })
-                        }
-                      />
-                      <Confirm
-                        label={!u.active ? 'Activate' : 'Deactivate'}
-                        question={
-                          !u.active
-                            ? `${u.name} will be able to sign in again.`
-                            : `${u.name} is signed out and cannot sign in until activated.`
-                        }
-                        onConfirm={() =>
-                          action.mutate({
-                            method: 'POST',
-                            path: `/users/${u.id}/active`,
-                            body: { active: !u.active },
-                          })
-                        }
-                      />
-                    </>
-                  )}
-                </div>
-              )}
-            </li>
+      {users.isPending && (
+        <div className="grid gap-3">
+          {[1, 2, 3].map((n) => (
+            <Skeleton key={n} className="h-14" />
           ))}
-        </ul>
-      </div>
-      {viewing && <ActivityList user={viewing} onClose={() => setViewing(null)} />}
-      {meta && meta.totalPages > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-between gap-3">
-          <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Previous
-          </Button>
-          <span>
-            Page {meta.page} of {meta.totalPages}
-          </span>
-          <Button
-            variant="secondary"
-            disabled={page >= meta.totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
-        </nav>
+        </div>
       )}
-    </div>
+      {users.isError && (
+        <div className="grid justify-items-start gap-3">
+          <Alert>{users.error.message}</Alert>
+          <Button onClick={() => void users.refetch()}>Try again</Button>
+        </div>
+      )}
+      {users.data?.data.length === 0 && (
+        <p className="border border-dashed border-line-strong p-6 text-muted">
+          No users match that search.
+        </p>
+      )}
+      {(users.data?.data.length ?? 0) > 0 && (
+        <Table
+          caption="Users"
+          columns={['User', 'Roles', 'Actions']}
+          rows={users.data!.data.map((u) => ({
+            key: u.id,
+            cells: [
+              <span key="n" className="flex items-center gap-3">
+                <Avatar name={u.name} className="size-9" />
+                <span className="min-w-0">
+                  <span className="block font-bold">{u.name}</span>
+                  <span className="break-all text-muted">{u.email}</span>
+                </span>
+              </span>,
+              <span key="r" className="flex flex-wrap gap-1">
+                {u.roles.map((r) => (
+                  <Badge key={r}>{roleName(r)}</Badge>
+                ))}
+                {!u.verified && <Badge tone="warn">Email not verified</Badge>}
+                {!u.active && <Badge tone="danger">Deactivated</Badge>}
+              </span>,
+              <div key="a" className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => setViewing(u)}>
+                  Activity
+                </Button>
+                {u.id !== me?.id && (
+                  <>
+                    <Button variant="secondary" onClick={() => setEditing(u)}>
+                      Edit roles
+                    </Button>
+                    <Confirm
+                      label="Sign out devices"
+                      question={`${u.name} will need to sign in again everywhere.`}
+                      onConfirm={() =>
+                        action.mutate({ method: 'POST', path: `/users/${u.id}/revoke-sessions` })
+                      }
+                    />
+                    <Confirm
+                      label={!u.active ? 'Activate' : 'Deactivate'}
+                      question={
+                        !u.active
+                          ? `${u.name} will be able to sign in again.`
+                          : `${u.name} is signed out and cannot sign in until activated.`
+                      }
+                      onConfirm={() =>
+                        action.mutate({
+                          method: 'POST',
+                          path: `/users/${u.id}/active`,
+                          body: { active: !u.active },
+                        })
+                      }
+                    />
+                  </>
+                )}
+              </div>,
+            ],
+          }))}
+        />
+      )}
+      {editing && <RoleEditor user={editing} onClose={() => setEditing(null)} />}
+      {viewing && <ActivityList user={viewing} onClose={() => setViewing(null)} />}
+      <Pager page={page} pages={meta?.totalPages} onPage={setPage} />
+    </Page>
   );
 }

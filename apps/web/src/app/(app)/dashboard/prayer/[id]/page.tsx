@@ -1,8 +1,19 @@
 'use client';
 
-import { Button, Card } from '@churchconnect/ui';
+import { Button } from '@churchconnect/ui';
 import { useParams } from 'next/navigation';
-import { day, FormButton, Loaded, Page, useAction, useGet, words } from '@/features/admin/kit';
+import {
+  day,
+  FormButton,
+  Loaded,
+  Page,
+  Panel,
+  Split,
+  Status,
+  useAction,
+  useGet,
+  words,
+} from '@/features/admin/kit';
 import { useMe } from '@/features/auth/use-me';
 import { History } from '@/features/pastoral/specs';
 
@@ -33,6 +44,7 @@ export default function PrayerDetailPage() {
       {(r) => (
         <Page
           title={r.title}
+          back={['/dashboard/prayer', 'Prayer']}
           actions={
             assigns && (
               <FormButton
@@ -57,46 +69,63 @@ export default function PrayerDetailPage() {
             )
           }
         >
-          <Card className="grid gap-3">
-            <p className="text-muted">
-              {words(r.category)}, {day(r.createdAt)}, {words(r.status).toLowerCase()}
-            </p>
-            <p className="max-w-prose whitespace-pre-line">{r.description}</p>
-            <p className="text-sm text-muted">
-              {r.anonymous
-                ? 'Sent anonymously'
-                : r.requester
-                  ? `From ${r.requester.name}${r.requester.contact ? `, ${r.requester.contact}` : ''}`
-                  : 'No name given'}
-            </p>
-            {assigns && (
-              <p className="text-sm text-muted">
-                Assigned to:{' '}
-                {team.data?.data.find((u) => u.id === r.assignedToId)?.name ?? 'No one yet'}
+          <Split
+            aside={
+              <>
+                <Panel title="Care">
+                  <div className="grid gap-3">
+                    <p className="flex items-center justify-between gap-3 text-sm">
+                      Status
+                      <Status value={r.status} />
+                    </p>
+                    {assigns && (
+                      <p className="flex justify-between gap-3 text-sm">
+                        Assigned to
+                        <span className="font-medium">
+                          {team.data?.data.find((u) => u.id === r.assignedToId)?.name ??
+                            'No one yet'}
+                        </span>
+                      </p>
+                    )}
+                    {r.canUpdate && (
+                      <div className="grid gap-2" role="group" aria-label="Update status">
+                        {['ACKNOWLEDGED', 'PRAYING', 'COMPLETED'].map((s) => (
+                          <Button
+                            key={s}
+                            variant="secondary"
+                            disabled={action.isPending || r.status === s}
+                            onClick={() =>
+                              action.mutate({
+                                method: 'POST',
+                                path: `/prayer-requests/${id}/status`,
+                                body: { status: s },
+                              })
+                            }
+                          >
+                            Mark as {words(s).toLowerCase()}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Panel>
+                <History items={r.history} />
+              </>
+            }
+          >
+            <Panel title="The request" description={`${words(r.category)}, ${day(r.createdAt)}`}>
+              <p className="max-w-prose text-lg leading-relaxed whitespace-pre-line">
+                {r.description}
               </p>
-            )}
-          </Card>
-          {r.canUpdate && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Update status">
-              {['ACKNOWLEDGED', 'PRAYING', 'COMPLETED'].map((s) => (
-                <Button
-                  key={s}
-                  variant="secondary"
-                  disabled={action.isPending || r.status === s}
-                  onClick={() =>
-                    action.mutate({
-                      method: 'POST',
-                      path: `/prayer-requests/${id}/status`,
-                      body: { status: s },
-                    })
-                  }
-                >
-                  Mark as {words(s).toLowerCase()}
-                </Button>
-              ))}
-            </div>
-          )}
-          <History items={r.history} />
+              <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
+                {r.anonymous
+                  ? 'Sent anonymously'
+                  : r.requester
+                    ? `From ${r.requester.name}${r.requester.contact ? `, ${r.requester.contact}` : ''}`
+                    : 'No name given'}
+              </p>
+            </Panel>
+          </Split>
         </Page>
       )}
     </Loaded>

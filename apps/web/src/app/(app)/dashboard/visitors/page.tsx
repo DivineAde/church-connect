@@ -1,18 +1,19 @@
 'use client';
 
-import { Badge, Field } from '@churchconnect/ui';
 import Link from 'next/link';
 import { useDeferredValue, useState } from 'react';
 import {
+  Avatar,
   day,
   FormButton,
   Loaded,
   Page,
   Pager,
-  Row,
-  Rows,
+  rowLink,
+  SearchInput,
+  Status,
+  Table,
   useGet,
-  words,
 } from '@/features/admin/kit';
 import { useMe } from '@/features/auth/use-me';
 import { visitorSpecs } from './specs';
@@ -42,6 +43,15 @@ export default function VisitorsPage() {
   return (
     <Page
       title="Visitors"
+      description={
+        <>
+          Guests can also register themselves at{' '}
+          <Link href="/visit" className="text-brand underline">
+            /visit
+          </Link>
+          .
+        </>
+      }
       actions={
         me?.permissions.includes('visitors.create') && (
           <FormButton
@@ -52,47 +62,34 @@ export default function VisitorsPage() {
         )
       }
     >
-      <p className="text-muted">
-        Guests can also register themselves at{' '}
-        <Link href="/visit" className="text-brand underline">
-          /visit
-        </Link>
-        .
-      </p>
       {canList && (
         <>
-          <Field
+          <SearchInput
             label="Search name, phone or email"
-            type="search"
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
+            onChange={(v) => {
+              setSearch(v);
               setPage(1);
             }}
           />
           <Loaded query={visitors} empty="No visitors to show.">
             {(list) => (
-              <Rows>
-                {list.map((v) => (
-                  <Row key={v.id}>
-                    <div>
-                      <Link
-                        href={`/dashboard/visitors/${v.id}`}
-                        className="font-semibold text-brand underline"
-                      >
-                        {v.firstName} {v.lastName}
-                      </Link>
-                      <p className="text-sm text-muted">
-                        First visit {day(v.firstVisit)}
-                        {v.phone && `, ${v.phone}`}
-                      </p>
-                    </div>
-                    <Badge tone={v.status === 'CONVERTED' ? 'ok' : 'plain'}>
-                      {words(v.status)}
-                    </Badge>
-                  </Row>
-                ))}
-              </Rows>
+              <Table
+                caption="Visitors"
+                columns={['Name', 'First visit', 'Phone', 'Status']}
+                rows={list.map((v) => ({
+                  key: v.id,
+                  cells: [
+                    <Link key="n" href={`/dashboard/visitors/${v.id}`} className={rowLink}>
+                      <Avatar name={`${v.firstName} ${v.lastName}`} className="size-9" />
+                      {v.firstName} {v.lastName}
+                    </Link>,
+                    day(v.firstVisit),
+                    v.phone,
+                    <Status key="s" value={v.status} />,
+                  ],
+                }))}
+              />
             )}
           </Loaded>
           <Pager page={page} pages={visitors.data?.meta?.totalPages} onPage={setPage} />

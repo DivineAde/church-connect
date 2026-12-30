@@ -1,6 +1,5 @@
 'use client';
 
-import { Card } from '@churchconnect/ui';
 import type { ReactNode } from 'react';
 import {
   Area,
@@ -19,6 +18,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { Panel } from '@/features/admin/kit';
 
 export interface Point {
   label: string;
@@ -26,7 +26,7 @@ export interface Point {
   name?: string;
 }
 
-const HUE = 'var(--brand)';
+const HUE = 'var(--chart)';
 /** Validated order for adjacent slices; the legend carries the names, so colour is never alone. */
 const SLICES = ['#257de0', '#199e70', '#c98500', '#008300', '#8a63d2'];
 const axis = {
@@ -48,42 +48,43 @@ function Frame({
   children: ReactNode;
 }) {
   return (
-    <Card className="grid min-w-0 content-start gap-3">
-      <h2 className="text-lg font-bold">{title}</h2>
-      {data.length === 0 || data.every((d) => d.value === 0) ? (
-        <p className="text-muted">Nothing recorded for this selection.</p>
-      ) : (
-        <>
-          <div style={{ height }} aria-hidden="true">
-            {children}
-          </div>
-          <details>
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm text-brand">
-              Show the numbers
-            </summary>
-            <table className="w-full text-sm">
-              <caption className="sr-only">{title}</caption>
-              <thead className="sr-only">
-                <tr>
-                  <th>Item</th>
-                  <th>Count</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((d, i) => (
-                  <tr key={i} className="border-t border-line">
-                    <th scope="row" className="py-1 text-left font-normal">
-                      {d.name ? `${d.name}, ${d.label}` : d.label}
-                    </th>
-                    <td className="py-1 text-right tabular-nums">{d.value}</td>
+    <Panel title={title}>
+      <div className="grid gap-3">
+        {data.length === 0 || data.every((d) => d.value === 0) ? (
+          <p className="text-muted">Nothing recorded for this selection.</p>
+        ) : (
+          <>
+            <div style={{ height }} aria-hidden="true">
+              {children}
+            </div>
+            <details>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-brand">
+                Show the numbers
+              </summary>
+              <table className="w-full text-sm">
+                <caption className="sr-only">{title}</caption>
+                <thead className="sr-only">
+                  <tr>
+                    <th>Item</th>
+                    <th>Count</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
-        </>
-      )}
-    </Card>
+                </thead>
+                <tbody>
+                  {data.map((d, i) => (
+                    <tr key={i} className="border-t border-line">
+                      <th scope="row" className="py-1 text-left font-normal">
+                        {d.name ? `${d.name}, ${d.label}` : d.label}
+                      </th>
+                      <td className="py-1 text-right tabular-nums">{d.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </>
+        )}
+      </div>
+    </Panel>
   );
 }
 
@@ -164,8 +165,7 @@ export function Bars({
             dataKey="value"
             name="Count"
             fill={HUE}
-            radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
-            maxBarSize={28}
+            maxBarSize={horizontal ? 18 : 40}
             isAnimationActive={false}
           >
             {horizontal && (
@@ -207,10 +207,7 @@ export function Donut({ title, data }: { title: string; data: Point[] }) {
         <ul className="grid gap-1 text-sm">
           {data.map((d, i) => (
             <li key={d.label} className="flex items-center gap-2">
-              <span
-                className="size-3 rounded-sm"
-                style={{ background: SLICES[i % SLICES.length] }}
-              />
+              <span className="size-3" style={{ background: SLICES[i % SLICES.length] }} />
               {d.label}: {d.value}
             </li>
           ))}

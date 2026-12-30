@@ -1,16 +1,18 @@
 'use client';
 
-import { Alert, Card } from '@churchconnect/ui';
+import { Alert } from '@churchconnect/ui';
 import { useParams } from 'next/navigation';
 import {
   Confirm,
   day,
+  Facts,
   FormButton,
   Loaded,
   options,
   Page,
-  Row,
-  Rows,
+  Panel,
+  Split,
+  Status,
   useAction,
   useGet,
   words,
@@ -45,6 +47,7 @@ export default function VisitorPage() {
       {(v) => (
         <Page
           title={`${v.firstName} ${v.lastName}`}
+          back={['/dashboard/visitors', 'Visitors']}
           actions={
             v.status !== 'CONVERTED' && (
               <>
@@ -110,38 +113,63 @@ export default function VisitorPage() {
             <Alert>Another visitor record has the same phone or email.</Alert>
           )}
           {!v.consent && <Alert>This visitor has not agreed to be contacted.</Alert>}
-          <Card className="grid gap-1">
-            <p className="font-semibold">{words(v.status)}</p>
-            <p>{[v.phone, v.email].filter(Boolean).join(', ') || 'No contact details'}</p>
-            <p className="text-muted">
-              First visit {day(v.firstVisit)}
-              {v.service && `, ${v.service}`}
-            </p>
-            <p className="text-muted">
-              Officer:{' '}
-              {officers.data?.data.find((o) => o.id === v.assignedToId)?.name ??
-                (v.assignedToId ? 'Assigned' : 'None yet')}
-            </p>
-            {v.nextFollowUpAt && (
-              <p className="text-muted">Next follow-up {day(v.nextFollowUpAt)}</p>
-            )}
-          </Card>
-          <h2 className="text-xl font-bold">Contact history</h2>
-          {v.followUps.length ? (
-            <Rows>
-              {v.followUps.map((f) => (
-                <Row key={f.id}>
+          <Split
+            aside={
+              <Panel title="Follow-up">
+                <dl className="grid gap-3 text-sm">
                   <div>
-                    <p className="font-medium">{words(f.method)}</p>
-                    <p className="whitespace-pre-line">{f.note}</p>
+                    <dt className="text-muted">Status</dt>
+                    <dd className="mt-1">
+                      <Status value={v.status} />
+                    </dd>
                   </div>
-                  <span className="text-muted">{day(f.createdAt)}</span>
-                </Row>
-              ))}
-            </Rows>
-          ) : (
-            <p className="text-muted">No contact recorded yet.</p>
-          )}
+                  <div>
+                    <dt className="text-muted">Officer</dt>
+                    <dd className="font-medium">
+                      {officers.data?.data.find((o) => o.id === v.assignedToId)?.name ??
+                        (v.assignedToId ? 'Assigned' : 'None yet')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted">Next follow-up</dt>
+                    <dd className="font-medium">
+                      {v.nextFollowUpAt ? day(v.nextFollowUpAt) : 'Not set'}
+                    </dd>
+                  </div>
+                </dl>
+              </Panel>
+            }
+          >
+            <Facts
+              items={[
+                ['Phone', v.phone],
+                ['Email', v.email],
+                ['First visit', day(v.firstVisit)],
+                ['Service', v.service],
+              ]}
+            />
+            <Panel title="Contact history">
+              {v.followUps.length ? (
+                <ol className="grid">
+                  {v.followUps.map((f) => (
+                    <li
+                      key={f.id}
+                      className="relative border-l border-line-strong pb-4 pl-5 last:border-transparent last:pb-0"
+                    >
+                      <span className="absolute top-1.5 -left-1 size-2 bg-ink" aria-hidden />
+                      <p className="font-medium">
+                        {words(f.method)}{' '}
+                        <span className="text-sm font-normal text-muted">{day(f.createdAt)}</span>
+                      </p>
+                      <p className="whitespace-pre-line">{f.note}</p>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-muted">No contact recorded yet.</p>
+              )}
+            </Panel>
+          </Split>
         </Page>
       )}
     </Loaded>

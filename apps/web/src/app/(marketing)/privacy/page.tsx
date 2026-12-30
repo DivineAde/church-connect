@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { LegalPage } from '@/components/legal-page';
 
 export const metadata: Metadata = { title: 'Privacy notice' };
 
@@ -35,18 +36,10 @@ const PARTS = [
 
 export default function PrivacyPage() {
   return (
-    <article className="mx-auto grid max-w-2xl gap-6 px-5 py-16">
-      <h1 className="text-4xl font-bold">Privacy notice</h1>
-      <p className="rounded-lg bg-surface p-4">
-        Draft. The church must review it, and name its data protection contact, before real members
-        register.
-      </p>
-      {PARTS.map(([heading, text]) => (
-        <section key={heading}>
-          <h2 className="text-xl font-bold">{heading}</h2>
-          <p className="mt-2 leading-relaxed text-muted">{text}</p>
-        </section>
-      ))}
-    </article>
+    <LegalPage
+      title="Privacy notice"
+      draft="Draft. The church must review it, and name its data protection contact, before real members register."
+      parts={PARTS}
+    />
   );
 }

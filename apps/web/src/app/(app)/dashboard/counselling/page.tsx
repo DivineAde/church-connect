@@ -1,7 +1,18 @@
 'use client';
 
+import { CalendarClock } from 'lucide-react';
 import { useState } from 'react';
-import { FormButton, Loaded, Page, Pager, useGet, words } from '@/features/admin/kit';
+import {
+  FormButton,
+  Loaded,
+  Page,
+  Pager,
+  Select,
+  Stat,
+  Stats,
+  useGet,
+  words,
+} from '@/features/admin/kit';
 import { useMe } from '@/features/auth/use-me';
 import { type Appointment, Appointments } from '@/features/pastoral/appointments';
 import { counsellingSpecs } from '@/features/pastoral/specs';
@@ -24,6 +35,7 @@ export default function CounsellingPage() {
   return (
     <Page
       title="Counselling"
+      description="Your reason is seen by the pastor who assigns requests and by your counsellor. Emails never include it."
       actions={
         <FormButton
           label="Request counselling"
@@ -33,48 +45,54 @@ export default function CounsellingPage() {
         />
       }
     >
-      <p className="max-w-prose text-muted">
-        Your reason is seen by the pastor who assigns requests and by your counsellor. Emails never
-        include it.
-      </p>
       {staff && (
         <>
+          <Stats>
+            {['PENDING', 'APPROVED', 'SCHEDULED', 'COMPLETED'].map((s) => (
+              <Stat
+                key={s}
+                label={s === 'APPROVED' ? 'New time suggested' : words(s)}
+                value={summary.data?.data.counts[s] ?? 0}
+                icon={CalendarClock}
+              />
+            ))}
+          </Stats>
           <section className="grid gap-3">
-            <h2 className="text-xl font-bold">Schedule</h2>
+            <h2 className="text-lg font-bold">Schedule</h2>
             <Loaded query={summary}>
               {(s) =>
                 s.upcoming.length ? (
                   <Appointments items={s.upcoming} staff />
                 ) : (
-                  <p className="text-muted">No confirmed appointments coming up.</p>
+                  <p className="border border-dashed border-line-strong p-6 text-muted">
+                    No confirmed appointments coming up.
+                  </p>
                 )
               }
             </Loaded>
           </section>
           <section className="grid gap-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-xl font-bold">Requests</h2>
-              <label className="grid gap-1">
-                <span className="text-sm font-medium">Status</span>
-                <select
-                  className="min-h-11 rounded-lg border border-line-strong bg-bg px-3"
-                  value={status}
-                  onChange={(e) => {
-                    setStatus(e.target.value);
-                    setPage(1);
-                  }}
-                >
-                  <option value="">All</option>
-                  {['PENDING', 'APPROVED', 'SCHEDULED', 'COMPLETED', 'DECLINED', 'CANCELLED'].map(
-                    (s) => (
-                      <option key={s} value={s}>
-                        {s === 'APPROVED' ? 'New time suggested' : words(s)} (
-                        {summary.data?.data.counts[s] ?? 0})
-                      </option>
-                    ),
-                  )}
-                </select>
-              </label>
+              <h2 className="text-lg font-bold">Requests</h2>
+              <Select
+                label="Status"
+                className="min-w-56"
+                value={status}
+                onChange={(v) => {
+                  setStatus(v);
+                  setPage(1);
+                }}
+              >
+                <option value="">All</option>
+                {['PENDING', 'APPROVED', 'SCHEDULED', 'COMPLETED', 'DECLINED', 'CANCELLED'].map(
+                  (s) => (
+                    <option key={s} value={s}>
+                      {s === 'APPROVED' ? 'New time suggested' : words(s)} (
+                      {summary.data?.data.counts[s] ?? 0})
+                    </option>
+                  ),
+                )}
+              </Select>
             </div>
             <Loaded query={all} empty="No requests here.">
               {(list) => <Appointments items={list} staff />}
@@ -84,7 +102,7 @@ export default function CounsellingPage() {
         </>
       )}
       <section className="grid gap-3">
-        <h2 className="text-xl font-bold">My appointments</h2>
+        <h2 className="text-lg font-bold">My appointments</h2>
         <Loaded query={mine} empty="You have not requested counselling.">
           {(list) => <Appointments items={list} />}
         </Loaded>

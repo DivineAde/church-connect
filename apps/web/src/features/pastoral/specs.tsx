@@ -1,4 +1,4 @@
-import { options, type Spec, words, day } from '@/features/admin/kit';
+import { day, options, Panel, type Spec, words } from '@/features/admin/kit';
 
 export const prayerSpecs: Spec[] = [
   { name: 'title', label: 'Title', required: true },
@@ -63,16 +63,22 @@ export function History({
   items: { id: string; action: string; at: string; by: string | null }[];
 }) {
   return (
-    <>
-      <h2 className="text-xl font-bold">History</h2>
-      <ul className="grid gap-1 text-muted">
+    <Panel title="History">
+      <ol className="grid">
         {items.map((h) => (
-          <li key={h.id}>
-            {words(h.action.toUpperCase())}
-            {h.by && ` by ${h.by}`}, {day(h.at)}
+          <li
+            key={h.id}
+            className="relative border-l border-line-strong pb-4 pl-5 last:border-transparent last:pb-0"
+          >
+            <span className="absolute top-1.5 -left-1 size-2 bg-ink" aria-hidden />
+            <p className="font-medium">{words(h.action.toUpperCase())}</p>
+            <p className="text-sm text-muted">
+              {h.by && `${h.by}, `}
+              {day(h.at)}
+            </p>
           </li>
         ))}
-      </ul>
-    </>
+      </ol>
+    </Panel>
   );
 }

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { SplitFrame } from '@/components/split-frame';
 import { api } from '@/lib/api';
 import { RecordForm, useGet } from './kit';
 
@@ -10,12 +11,19 @@ export function VisitForm() {
   const church = useGet<{ name: string }>('/visitors/church');
   const [done, setDone] = useState('');
   return (
-    <div className="min-h-dvh bg-surface px-5 py-10">
-      <main
-        id="main"
-        className="mx-auto grid max-w-md gap-5 rounded-2xl border border-line bg-bg p-6 sm:p-8"
-      >
-        <h1 className="text-3xl font-bold">Welcome to {church.data?.data.name ?? 'our church'}</h1>
+    <SplitFrame
+      title="We are glad you came."
+      text="Leave your details and someone will be in touch. It is your choice whether we may contact you."
+      points={[
+        'No account needed',
+        'Only the church follow-up team sees this',
+        'You choose whether we contact you',
+      ]}
+    >
+      <div className="grid gap-5">
+        <h1 className="text-4xl font-medium">
+          Welcome to {church.data?.data.name ?? 'our church'}
+        </h1>
         {done ? (
           <p role="status">{done}</p>
         ) : (
@@ -49,7 +57,7 @@ export function VisitForm() {
             Privacy notice
           </Link>
         </p>
-      </main>
-    </div>
+      </div>
+    </SplitFrame>
   );
 }

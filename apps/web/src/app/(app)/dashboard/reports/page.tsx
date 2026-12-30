@@ -1,9 +1,10 @@
 'use client';
 
-import { Button, Card, Field } from '@churchconnect/ui';
+import { Button, Field } from '@churchconnect/ui';
+import { Download, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { toCsvFile } from '@/features/admin/download';
-import { day, Loaded, Page, useGet, words } from '@/features/admin/kit';
+import { day, Loaded, Page, Select, Stat, Stats, useGet, words } from '@/features/admin/kit';
 import { Bars, Donut, type Point, Trend } from '@/features/reports/charts';
 
 interface Compared {
@@ -33,18 +34,19 @@ const named = (list: Point[]) => list.map((p) => ({ ...p, label: words(p.label) 
 
 function Tile({ label, value, previous }: { label: string; value: number; previous?: number }) {
   return (
-    <Card>
-      <p className="text-sm text-muted">{label}</p>
-      <p className="text-3xl font-bold">{value}</p>
-      {previous !== undefined && (
-        <p className="text-sm text-muted">
-          {value === previous
-            ? 'Same as'
-            : `${value > previous ? 'Up' : 'Down'} ${Math.abs(value - previous)} on`}{' '}
-          the period before
-        </p>
-      )}
-    </Card>
+    <Stat
+      label={label}
+      value={value}
+      hint={
+        previous === undefined
+          ? undefined
+          : `${
+              value === previous
+                ? 'Same as'
+                : `${value > previous ? 'Up' : 'Down'} ${Math.abs(value - previous)} on`
+            } the period before`
+      }
+    />
   );
 }
 
@@ -81,11 +83,11 @@ export default function ReportsPage() {
   const events = [...(upcoming.data?.data ?? []), ...(past.data?.data ?? [])];
   const set = (name: string) => (e: { target: { value: string } }) =>
     setFilters({ ...filters, [name]: e.target.value });
-  const select = 'min-h-11 w-full rounded-lg border border-line-strong bg-bg px-3';
 
   return (
     <Page
       title="Reports"
+      description="Attendance, growth and follow-up, over the period you choose."
       actions={
         <>
           <Button
@@ -93,39 +95,43 @@ export default function ReportsPage() {
             disabled={!report.data}
             onClick={() => csv(report.data!.data)}
           >
+            <Download className="size-4" aria-hidden />
             Export CSV
           </Button>
           <Button variant="secondary" onClick={() => window.print()}>
+            <Printer className="size-4" aria-hidden />
             Print or save as PDF
           </Button>
         </>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
+      <div className="grid gap-3 border border-line bg-bg p-5 sm:grid-cols-2 xl:grid-cols-4 print:hidden">
         <Field label="From" type="date" value={filters.from} onChange={set('from')} />
         <Field label="To" type="date" value={filters.to} onChange={set('to')} />
-        <label className="grid gap-1.5">
-          <span className="font-medium">Department</span>
-          <select className={select} value={filters.departmentId} onChange={set('departmentId')}>
-            <option value="">All</option>
-            {departments.data?.data.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="font-medium">Event</span>
-          <select className={select} value={filters.eventId} onChange={set('eventId')}>
-            <option value="">All</option>
-            {events.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.title}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label="Department"
+          value={filters.departmentId}
+          onChange={(v) => setFilters({ ...filters, departmentId: v })}
+        >
+          <option value="">All</option>
+          {departments.data?.data.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </Select>
+        <Select
+          label="Event"
+          value={filters.eventId}
+          onChange={(v) => setFilters({ ...filters, eventId: v })}
+        >
+          <option value="">All</option>
+          {events.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.title}
+            </option>
+          ))}
+        </Select>
       </div>
       <Loaded query={report}>
         {(o) => (
@@ -135,7 +141,7 @@ export default function ReportsPage() {
               dates this shows the last 90 days. The department filter narrows members, attendance
               and departments; the event filter narrows attendance and event figures.
             </p>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Stats>
               <Tile label="Members" value={o.totals.members} />
               <Tile label="Active members" value={o.totals.activeMembers} />
               <Tile label="New members" {...o.newMembers} />
@@ -144,8 +150,8 @@ export default function ReportsPage() {
               <Tile label="Upcoming events" value={o.totals.upcomingEvents} />
               <Tile label="Shifts served" value={o.volunteers.shifts} />
               <Tile label="Volunteer hours" value={o.volunteers.hours} />
-            </div>
-            <div className="grid gap-4 lg:grid-cols-2">
+            </Stats>
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
               <Trend
                 title="Attendance by session"
                 data={o.trend.map((p) => ({ ...p, label: day(p.label) }))}
