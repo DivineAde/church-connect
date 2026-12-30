@@ -20,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const link = 'inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-medium hover:bg-surface';
+const link =
+  'inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-medium hover:bg-surface rounded-btn';
 const foot = 'inline-flex min-h-11 items-center text-white/85 hover:text-white hover:underline';
 
 export default async function ChurchLayout({ children }: { children: ReactNode }) {
@@ -70,7 +71,10 @@ export default async function ChurchLayout({ children }: { children: ReactNode }
               Member sign in
             </Link>
           </div>
-          <nav aria-label="Church" className="mt-2 flex overflow-x-auto bg-bg shadow-soft">
+          <nav
+            aria-label="Church"
+            className="mt-2 flex overflow-x-auto bg-bg shadow-soft rounded-btn p-1"
+          >
             {available(site).map((s) => (
               <Link key={s} href={`/church/${s}`} className={link}>
                 {SECTIONS[s]}

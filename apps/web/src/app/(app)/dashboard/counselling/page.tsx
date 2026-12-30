@@ -64,7 +64,7 @@ export default function CounsellingPage() {
                 s.upcoming.length ? (
                   <Appointments items={s.upcoming} staff />
                 ) : (
-                  <p className="border border-dashed border-line-strong p-6 text-muted">
+                  <p className="border border-dashed border-line-strong p-6 text-muted rounded-card">
                     No confirmed appointments coming up.
                   </p>
                 )

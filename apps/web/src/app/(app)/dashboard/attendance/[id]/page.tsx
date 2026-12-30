@@ -42,7 +42,11 @@ function CheckInCode({ code }: { code: string }) {
     <Panel title="Scan to check in">
       <div className="grid justify-items-center gap-3 text-center">
         {src ? (
-          <img src={src} alt="Check-in QR code" className="w-full max-w-72" />
+          <img
+            src={src}
+            alt="Check-in QR code"
+            className="w-full max-w-72 rounded-card border border-line p-2"
+          />
         ) : (
           <div className="size-60" />
         )}
@@ -117,7 +121,7 @@ export default function SessionPage() {
             }
           >
             {s.records.length === 0 ? (
-              <p className="border border-dashed border-line-strong p-8 text-center text-muted">
+              <p className="border border-dashed border-line-strong p-8 text-center text-muted rounded-card">
                 No one is marked present yet.
               </p>
             ) : (

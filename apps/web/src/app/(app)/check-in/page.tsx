@@ -14,10 +14,10 @@ export default function CheckInPage() {
   const action = useAction();
   return (
     <Page title="Check in">
-      <div className="grid justify-items-center gap-5 border border-line bg-bg px-5 py-12 text-center">
+      <div className="grid justify-items-center gap-5 border border-line bg-bg px-5 py-12 text-center rounded-card">
         <span
           className={cn(
-            'grid size-24 place-items-center text-white',
+            'grid size-24 place-items-center rounded-card text-white',
             action.isSuccess ? 'bg-ok' : 'grad-dusk',
           )}
           aria-hidden

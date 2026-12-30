@@ -187,7 +187,7 @@ export default function VolunteerPage() {
     >
       <Loaded query={mine}>
         {(m) => (
-          <div className="grad-dusk on-ink relative flex flex-wrap items-center justify-between gap-4 overflow-hidden p-6 text-white sm:p-8">
+          <div className="grad-dusk on-ink relative flex flex-wrap items-center justify-between gap-4 overflow-hidden p-6 text-white sm:p-8 rounded-card">
             <div className="dots-light absolute inset-0 opacity-40" aria-hidden />
             <p className="relative max-w-md text-2xl font-medium">
               {!m.profile
@@ -230,7 +230,7 @@ export default function VolunteerPage() {
                   <article
                     key={o.id}
                     data-reveal
-                    className="grid min-w-0 content-start gap-3 border border-line bg-bg p-5"
+                    className="grid min-w-0 content-start gap-3 border border-line bg-bg p-5 rounded-card"
                   >
                     <h3 className="text-lg font-bold">
                       {o.title} {o.cancelledAt && <Badge tone="danger">Cancelled</Badge>}
@@ -243,9 +243,9 @@ export default function VolunteerPage() {
                       {o.filled} signed up{o.places ? ` of ${o.places} needed` : ''}
                     </p>
                     {o.places && (
-                      <div className="h-1.5 bg-line" aria-hidden>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
                         <div
-                          className="h-full bg-chart"
+                          className="h-full rounded-full bg-chart"
                           style={{ width: `${Math.min(100, (o.filled / o.places) * 100)}%` }}
                         />
                       </div>
@@ -328,7 +328,7 @@ export default function VolunteerPage() {
         <Loaded query={mine}>
           {(m) =>
             m.shifts.length === 0 ? (
-              <p className="border border-dashed border-line-strong p-6 text-muted">
+              <p className="border border-dashed border-line-strong p-6 text-muted rounded-card">
                 Your shifts will appear here.
               </p>
             ) : (

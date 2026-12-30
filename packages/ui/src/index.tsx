@@ -14,7 +14,7 @@ const variants = {
 
 export function buttonClass(variant: keyof typeof variants = 'primary', className?: string) {
   return cn(
-    'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-5 text-[0.9375rem] font-medium',
+    'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-5 text-[0.9375rem] font-medium rounded-btn',
     'transition active:translate-y-px disabled:cursor-default disabled:opacity-55',
     variants[variant],
     className,
@@ -33,7 +33,7 @@ export function Button({
 /** The look shared by every text box, list box and text area. */
 export const controlClass = (invalid?: boolean) =>
   cn(
-    'min-h-11 w-full border bg-bg px-3 text-ink placeholder:text-muted',
+    'min-h-11 w-full border bg-bg px-3 text-ink placeholder:text-muted rounded-control',
     invalid ? 'border-danger' : 'border-line-strong',
   );
 
@@ -68,7 +68,9 @@ export function Field({
 }
 
 export function Card({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('border border-line bg-bg p-5 sm:p-6', className)} {...props} />;
+  return (
+    <div className={cn('border border-line bg-bg p-5 sm:p-6 rounded-card', className)} {...props} />
+  );
 }
 
 const tones = {
@@ -88,7 +90,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-block border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        'inline-block border px-2 py-0.5 text-xs font-medium whitespace-nowrap rounded-full',
         tones[tone],
       )}
     >
@@ -101,14 +103,17 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cn('animate-pulse bg-line motion-reduce:animate-none', className)}
+      className={cn('animate-pulse bg-line motion-reduce:animate-none rounded-control', className)}
     />
   );
 }
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <div role="alert" className="border border-danger/25 bg-danger-soft p-3 text-danger">
+    <div
+      role="alert"
+      className="border border-danger/25 bg-danger-soft p-3 text-danger rounded-control"
+    >
       {children}
     </div>
   );

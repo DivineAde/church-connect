@@ -118,7 +118,7 @@ export default function MembersPage() {
       }
     >
       {skipped.length > 0 && (
-        <div role="status" className="border border-warn/25 bg-warn-soft p-4">
+        <div role="status" className="border border-warn/25 bg-warn-soft p-4 rounded-control">
           <p className="font-semibold">{skipped.length} rows were not imported</p>
           <ul className="max-h-40 overflow-auto text-sm">
             {skipped.map((s) => (

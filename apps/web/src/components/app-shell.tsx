@@ -100,7 +100,7 @@ function PageSearch({ pages }: { pages: Item[] }) {
         onKeyDown={(e) => e.key === 'Escape' && setTerm('')}
       />
       {term.trim() && (
-        <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-auto border border-line bg-bg shadow-lift">
+        <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-auto border border-line bg-bg shadow-lift rounded-control">
           {found.length === 0 && <li className="p-3 text-sm text-muted">No page matches.</li>}
           {found.map(([href, label, Icon]) => (
             <li key={href}>
@@ -255,7 +255,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     title={mini ? label : undefined}
                     aria-current={active(href) ? 'page' : undefined}
                     className={cn(
-                      'flex min-h-11 items-center gap-3 px-3 text-sm font-medium lg:min-h-9',
+                      'flex min-h-11 items-center gap-3 px-3 text-sm font-medium lg:min-h-9 rounded-btn',
                       mini && 'justify-center',
                       active(href) ? 'btn-ink' : 'hover:bg-bg',
                     )}
@@ -265,7 +265,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {label}
                     </span>
                     {href === '/dashboard/notifications' && unread > 0 && !mini && (
-                      <span className="bg-brand px-1.5 text-xs text-white">
+                      <span className="bg-brand px-1.5 text-xs text-white rounded-full">
                         {unread}
                         <span className="sr-only"> unread</span>
                       </span>
@@ -281,7 +281,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link
           href="/church"
           className={cn(
-            'flex min-h-11 items-center gap-3 px-3 text-sm font-medium hover:bg-bg',
+            'flex min-h-11 items-center gap-3 px-3 text-sm font-medium hover:bg-bg rounded-btn',
             mini && 'justify-center',
           )}
         >
@@ -292,7 +292,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           href="/account"
           aria-current={active('/account') ? 'page' : undefined}
           className={cn(
-            'flex min-h-14 items-center gap-3 px-2 hover:bg-bg aria-[current=page]:bg-bg aria-[current=page]:shadow-soft',
+            'flex min-h-14 items-center gap-3 px-2 hover:bg-bg rounded-control aria-[current=page]:bg-bg aria-[current=page]:shadow-soft',
             mini && 'justify-center',
           )}
         >
@@ -307,7 +307,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           disabled={logout.isPending}
           onClick={() => logout.mutate()}
           className={cn(
-            'flex min-h-11 cursor-pointer items-center gap-3 px-3 text-sm font-medium hover:bg-bg',
+            'flex min-h-11 cursor-pointer items-center gap-3 px-3 text-sm font-medium hover:bg-bg rounded-btn',
             mini && 'justify-center',
           )}
         >
@@ -321,7 +321,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        'min-h-dvh bg-bg lg:grid',
+        'min-h-dvh bg-bg lg:grid [--btn-radius:var(--radius-tile)]',
         collapsed ? 'lg:grid-cols-[4.5rem_1fr]' : 'lg:grid-cols-[16rem_1fr]',
       )}
     >
@@ -340,7 +340,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             aria-label="Close menu"
             onClick={() => drawer.current?.close()}
-            className="absolute top-2 right-2 grid size-11 cursor-pointer place-items-center hover:bg-bg"
+            className="absolute top-2 right-2 grid size-11 cursor-pointer place-items-center hover:bg-bg rounded-btn"
           >
             <X className="size-5" aria-hidden />
           </button>
@@ -353,7 +353,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             aria-label="Open menu"
             onClick={() => drawer.current?.showModal()}
-            className="grid size-11 shrink-0 cursor-pointer place-items-center border border-line lg:hidden"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center border border-line lg:hidden rounded-btn"
           >
             <PanelLeft className="size-4" aria-hidden />
           </button>
@@ -362,7 +362,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Collapse sidebar"
             aria-pressed={collapsed}
             onClick={toggle}
-            className="grid size-11 shrink-0 cursor-pointer place-items-center border border-line hover:bg-surface max-lg:hidden"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center border border-line hover:bg-surface max-lg:hidden rounded-btn"
           >
             <PanelLeft className="size-4" aria-hidden />
           </button>
@@ -371,10 +371,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               href="/dashboard/notifications"
               aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-              className="relative grid size-11 shrink-0 place-items-center border border-line hover:bg-surface"
+              className="relative grid size-11 shrink-0 place-items-center border border-line hover:bg-surface rounded-btn"
             >
               <Bell className="size-4" aria-hidden />
-              {unread > 0 && <span className="absolute top-2 right-2 size-2 bg-brand" />}
+              {unread > 0 && (
+                <span className="absolute top-2 right-2 size-2 bg-brand rounded-full" />
+              )}
             </Link>
             <Link href="/account" aria-label="Your account" className="max-sm:hidden">
               <Avatar name={name || 'Account'} className="size-11" />

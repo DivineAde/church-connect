@@ -29,7 +29,7 @@ export function MemberPicker({
         hint="Type at least two letters"
       />
       {search.length > 1 && found.data && (
-        <ul className="divide-y divide-line border border-line bg-bg">
+        <ul className="divide-y divide-line border border-line bg-bg overflow-hidden rounded-control">
           {found.data.data.length === 0 && <li className="p-3 text-muted">No member matches.</li>}
           {found.data.data.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-3 p-2 pl-3">

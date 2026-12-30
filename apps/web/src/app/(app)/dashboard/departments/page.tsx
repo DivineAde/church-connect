@@ -39,7 +39,11 @@ export default function DepartmentsPage() {
         {(list) => (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {list.map((d) => (
-              <li key={d.id} data-reveal className="flex flex-col border border-line bg-bg">
+              <li
+                key={d.id}
+                data-reveal
+                className="flex flex-col border border-line bg-bg overflow-hidden rounded-card"
+              >
                 <div className="flex items-start justify-between gap-3 p-5">
                   <Avatar name={d.name} className="size-12" />
                   <p className="text-right">
@@ -56,7 +60,7 @@ export default function DepartmentsPage() {
                 {d.canManage && (
                   <Link
                     href={`/dashboard/departments/${d.id}`}
-                    className="flex min-h-11 items-center justify-between border-t border-line px-5 text-sm font-medium hover:bg-ink hover:text-white"
+                    className="flex min-h-11 items-center justify-between border-t border-line px-5 text-sm font-medium hover:bg-ink hover:text-white focus-visible:-outline-offset-4"
                   >
                     Manage {d.name}
                     <ArrowRight className="size-4" aria-hidden />

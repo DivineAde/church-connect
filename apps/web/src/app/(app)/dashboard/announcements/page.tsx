@@ -95,7 +95,7 @@ export default function AnnouncementsPage() {
                 <article
                   key={a.id}
                   data-reveal
-                  className="grid min-w-0 border border-line bg-bg md:grid-cols-[13rem_1fr]"
+                  className="grid min-w-0 border border-line bg-bg md:grid-cols-[13rem_1fr] overflow-hidden rounded-card"
                 >
                   <div className="grid content-start gap-2 border-line bg-surface p-5 max-md:border-b md:border-r">
                     <p className="font-bold">{a.department ?? 'Whole church'}</p>

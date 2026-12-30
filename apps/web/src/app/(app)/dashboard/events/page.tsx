@@ -128,10 +128,10 @@ export default function EventsPage() {
               <article
                 key={e.id}
                 data-reveal
-                className="grid min-w-0 content-start gap-4 border border-line bg-bg p-5"
+                className="grid min-w-0 content-start gap-4 border border-line bg-bg p-5 rounded-card"
               >
                 <div className="flex items-start gap-4">
-                  <p className="grid size-16 shrink-0 place-content-center bg-chart text-center text-white">
+                  <p className="grid size-16 shrink-0 place-content-center bg-chart text-center text-white rounded-tile">
                     <span className="text-2xl leading-none font-bold">
                       {new Date(e.startsAt).getDate()}
                     </span>
@@ -147,7 +147,9 @@ export default function EventsPage() {
                   </div>
                   <Status value={e.status} />
                 </div>
-                {e.imageId && !manage && <Picture id={e.imageId} alt="" className="h-48 w-full" />}
+                {e.imageId && !manage && (
+                  <Picture id={e.imageId} alt="" className="h-48 w-full rounded-tile" />
+                )}
                 {manage && (
                   <ImageField
                     purpose="EVENT_IMAGE"
@@ -163,9 +165,9 @@ export default function EventsPage() {
                     {e.registeredCount} registered{e.capacity ? ` of ${e.capacity} places` : ''}
                   </p>
                   {e.capacity && (
-                    <div className="h-1.5 bg-line" aria-hidden>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
                       <div
-                        className="h-full bg-chart"
+                        className="h-full rounded-full bg-chart"
                         style={{
                           width: `${Math.min(100, (e.registeredCount / e.capacity) * 100)}%`,
                         }}

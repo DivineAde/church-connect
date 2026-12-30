@@ -32,7 +32,7 @@ export default async function ChurchHome() {
               </Link>
               <Link
                 href="/pray"
-                className="inline-flex min-h-11 items-center border border-white/60 bg-white/10 px-5 font-medium hover:bg-white/20"
+                className="inline-flex min-h-11 items-center border border-white/60 bg-white/10 px-5 font-medium hover:bg-white/20 rounded-btn"
               >
                 Send a prayer request
               </Link>
@@ -51,7 +51,7 @@ export default async function ChurchHome() {
           </h2>
           <div className="mt-6 grid gap-3 md:grid-cols-2">
             {announcements.map((a) => (
-              <article key={a.id} data-reveal className="border border-line p-5">
+              <article key={a.id} data-reveal className="rounded-card border border-line p-5">
                 <h3 className="text-xl font-medium">{a.title}</h3>
                 <p className="mt-2 max-w-prose whitespace-pre-line text-muted">{a.body}</p>
               </article>

@@ -30,12 +30,15 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           >
             <Logo />
           </Link>
-          <nav aria-label="Main" className="flex bg-bg px-2 shadow-soft max-lg:hidden">
+          <nav
+            aria-label="Main"
+            className="flex bg-bg px-2 shadow-soft max-lg:hidden rounded-btn p-1"
+          >
             {LINKS.map(([href, label]) => (
               <Link
                 key={href}
                 href={href}
-                className="inline-flex min-h-11 items-center px-4 text-sm font-medium hover:bg-surface"
+                className="inline-flex min-h-11 items-center px-4 text-sm font-medium hover:bg-surface rounded-btn"
               >
                 {label}
               </Link>

@@ -32,7 +32,7 @@ export function PublicHelp() {
               For members and neighbours. A welfare officer will check the details with you. We
               cannot promise that every request will be met.
             </p>
-            <p className="border border-warn/25 bg-warn-soft p-3 text-warn">
+            <p className="border border-warn/25 bg-warn-soft p-3 text-warn rounded-control">
               In an emergency where life is at risk, call 112 first.
             </p>
             <RecordForm

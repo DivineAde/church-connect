@@ -79,7 +79,9 @@ export default function NotificationsPage() {
                   <span
                     className={cn(
                       'grid size-10 shrink-0 place-items-center',
-                      n.readAt ? 'bg-surface text-muted' : 'bg-chart text-white',
+                      n.readAt
+                        ? 'rounded-tile bg-surface text-muted'
+                        : 'rounded-tile bg-chart text-white',
                     )}
                     aria-hidden
                   >

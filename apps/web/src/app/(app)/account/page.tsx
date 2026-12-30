@@ -64,7 +64,7 @@ export default function AccountPage() {
       <Split
         aside={
           <>
-            <div className="border border-line bg-bg">
+            <div className="overflow-hidden rounded-card border border-line bg-bg">
               <div className="grad-dusk h-24" aria-hidden />
               <div className="px-5 pb-5">
                 <Avatar

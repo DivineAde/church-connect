@@ -98,7 +98,10 @@ export default function MemberPage() {
                         key={h.id}
                         className="relative border-l border-line-strong pb-4 pl-5 last:border-transparent last:pb-0"
                       >
-                        <span className="absolute top-1.5 -left-1 size-2 bg-ink" aria-hidden />
+                        <span
+                          className="absolute top-1.5 -left-1 size-2 bg-ink rounded-full"
+                          aria-hidden
+                        />
                         <p className="font-medium">{words(h.toStatus)}</p>
                         <p className="text-sm text-muted">{day(h.createdAt)}</p>
                       </li>

@@ -162,9 +162,9 @@ export default function DashboardPage() {
                       {words(s.label)}
                       <span className="tabular-nums">{s.value}</span>
                     </p>
-                    <div className="h-1.5 bg-line" aria-hidden>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
                       <div
-                        className="h-full bg-chart"
+                        className="h-full rounded-full bg-chart"
                         style={{ width: `${(s.value / most) * 100}%` }}
                       />
                     </div>
@@ -185,7 +185,10 @@ export default function DashboardPage() {
                   {published?.slice(0, 5).map((a) => (
                     <li key={a.id} className="flex flex-wrap items-start gap-3 p-5">
                       <span
-                        className={cn('mt-2 size-2 shrink-0', a.read ? 'bg-line' : 'bg-brand')}
+                        className={cn(
+                          'mt-2 size-2 shrink-0 rounded-full',
+                          a.read ? 'bg-line' : 'bg-brand',
+                        )}
                         aria-hidden
                       />
                       <div className="min-w-0 flex-1">

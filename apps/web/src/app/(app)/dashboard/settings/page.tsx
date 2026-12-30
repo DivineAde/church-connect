@@ -89,14 +89,14 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)]">
             <nav
               aria-label="Settings sections"
-              className="border border-line bg-bg p-2 xl:sticky xl:top-20"
+              className="rounded-card border border-line bg-bg p-2 xl:sticky xl:top-20"
             >
               <ul className="flex flex-wrap xl:grid">
                 {['Logo', 'Church details', ...SECTIONS.map((x) => x[1]), 'System'].map((name) => (
                   <li key={name}>
                     <a
                       href={`#${anchor(name)}`}
-                      className="flex min-h-11 items-center px-3 text-sm font-medium hover:bg-surface"
+                      className="flex min-h-11 items-center px-3 text-sm font-medium hover:bg-surface rounded-tile"
                     >
                       {name}
                     </a>

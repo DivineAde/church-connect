@@ -33,14 +33,14 @@ export function Promises() {
   return (
     <div className="grid gap-4 md:grid-cols-[2fr_3fr]">
       <div
-        className="grad-dusk relative grid min-h-64 place-items-center overflow-hidden"
+        className="grad-dusk relative grid min-h-64 place-items-center overflow-hidden rounded-card"
         aria-hidden
       >
         <div className="dots-light absolute inset-0" />
         <Icon key={index} className="enter relative size-32 text-white" strokeWidth={1} />
       </div>
-      <div className="flex min-h-80 flex-col justify-between gap-8 border border-line p-6 sm:p-10">
-        <p className="justify-self-start self-start bg-ink px-4 py-1.5 text-sm text-white tabular-nums">
+      <div className="flex min-h-80 flex-col justify-between gap-8 border border-line p-6 sm:p-10 rounded-card">
+        <p className="justify-self-start self-start bg-ink px-4 py-1.5 text-sm text-white tabular-nums rounded-full">
           0{index + 1}
         </p>
         <div key={index} aria-live="polite" className="enter grid gap-3">
@@ -50,7 +50,10 @@ export function Promises() {
         <div className="flex items-center justify-between gap-4 border-t border-line pt-5">
           <div className="flex gap-1.5" aria-hidden>
             {PROMISES.map((p, i) => (
-              <span key={p.title} className={`h-1 w-8 ${i === index ? 'bg-ink' : 'bg-line'}`} />
+              <span
+                key={p.title}
+                className={`h-1 w-8 rounded-full ${i === index ? 'bg-ink' : 'bg-line'}`}
+              />
             ))}
           </div>
           <div className="flex gap-2">
@@ -67,7 +70,7 @@ export function Promises() {
                   onClick={() =>
                     setIndex((index + (by as number) + PROMISES.length) % PROMISES.length)
                   }
-                  className="grid size-11 cursor-pointer place-items-center border border-line hover:bg-surface"
+                  className="grid size-11 cursor-pointer place-items-center border border-line hover:bg-surface rounded-btn"
                 >
                   <A className="size-5" />
                 </button>

@@ -229,7 +229,7 @@ export default function UsersPage() {
         </div>
       )}
       {users.data?.data.length === 0 && (
-        <p className="border border-dashed border-line-strong p-6 text-muted">
+        <p className="border border-dashed border-line-strong p-6 text-muted rounded-card">
           No users match that search.
         </p>
       )}

@@ -32,12 +32,14 @@ export function Steps() {
   const [step, setStep] = useState(0);
   const current = STEPS[step]!;
   const arrow =
-    'grid h-11 w-16 cursor-pointer place-items-center bg-white text-ink transition hover:bg-surface';
+    'grid h-11 w-16 cursor-pointer place-items-center bg-white text-ink transition hover:bg-surface rounded-btn';
   return (
     <div className="on-ink grid gap-10 lg:grid-cols-2 lg:items-stretch">
       <div className="flex flex-col justify-between gap-10">
         <div data-reveal className="grid justify-items-start gap-5 pt-6">
-          <p className="border border-white/30 bg-white/15 px-4 py-2 text-sm">Visitor follow-up</p>
+          <p className="border border-white/30 bg-white/15 px-4 py-2 text-sm rounded-btn">
+            Visitor follow-up
+          </p>
           <h2 className="text-4xl leading-[1.08] font-medium text-white sm:text-6xl">
             From first visit
             <br />
@@ -64,12 +66,15 @@ export function Steps() {
         </div>
       </div>
       <div data-reveal className="relative pr-6">
-        <div className="absolute inset-y-8 right-0 w-6 bg-white/40" aria-hidden />
-        <div className="absolute inset-y-4 right-3 w-6 bg-white/65" aria-hidden />
-        <div className="relative grid min-h-[26rem] content-start gap-6 bg-white p-6 sm:p-10">
+        <div className="absolute inset-y-8 right-0 w-6 bg-white/40 rounded-r-card" aria-hidden />
+        <div className="absolute inset-y-4 right-3 w-6 bg-white/65 rounded-r-card" aria-hidden />
+        <div className="relative grid min-h-[26rem] content-start gap-6 bg-white p-6 sm:p-10 rounded-card">
           <div className="flex gap-1.5" aria-hidden>
             {STEPS.map((s, i) => (
-              <span key={s.title} className={`h-1 flex-1 ${i <= step ? 'bg-brand' : 'bg-line'}`} />
+              <span
+                key={s.title}
+                className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`}
+              />
             ))}
           </div>
           <div key={step} aria-live="polite" className="enter grid gap-5">

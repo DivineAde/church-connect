@@ -105,7 +105,7 @@ export default function ReportsPage() {
         </>
       }
     >
-      <div className="grid gap-3 border border-line bg-bg p-5 sm:grid-cols-2 xl:grid-cols-4 print:hidden">
+      <div className="grid gap-3 border border-line bg-bg p-5 sm:grid-cols-2 rounded-card xl:grid-cols-4 print:hidden">
         <Field label="From" type="date" value={filters.from} onChange={set('from')} />
         <Field label="To" type="date" value={filters.to} onChange={set('to')} />
         <Select

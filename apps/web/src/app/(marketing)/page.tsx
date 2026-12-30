@@ -140,11 +140,11 @@ function Tag({ children, light }: { children: ReactNode; light?: boolean }) {
   return (
     <p
       className={cn(
-        'inline-flex items-center gap-2 px-4 py-2 text-sm font-medium',
+        'inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-btn',
         light ? 'border border-white/30 bg-white/15 text-white' : 'bg-bg shadow-lift',
       )}
     >
-      <span className="size-1.5 bg-current" aria-hidden />
+      <span className="size-1.5 rounded-full bg-current" aria-hidden />
       {children}
     </p>
   );
@@ -156,7 +156,7 @@ function Chip({ children, className }: { children: ReactNode; className: string 
     <span
       aria-hidden
       className={cn(
-        'mx-1 inline-grid h-[0.82em] w-[1.35em] -translate-y-[0.04em] place-items-center align-middle text-white shadow-lift',
+        'mx-1 inline-grid h-[0.82em] w-[1.35em] -translate-y-[0.04em] place-items-center align-middle text-white shadow-lift rounded-[0.22em]',
         className,
       )}
     >
@@ -226,8 +226,8 @@ export default function LandingPage() {
         <div className="grad-sky relative overflow-hidden px-3 pt-10 sm:px-10 sm:pt-20">
           <div className="dots-light absolute inset-0 opacity-50" aria-hidden />
           <div data-reveal className="relative mx-auto max-w-5xl">
-            <div className="mx-[10%] h-6 bg-white/30" aria-hidden />
-            <div className="mx-[5%] h-6 bg-white/50" aria-hidden />
+            <div className="mx-[10%] h-6 rounded-t-card bg-white/30" aria-hidden />
+            <div className="mx-[5%] h-6 rounded-t-card bg-white/50" aria-hidden />
             <ProductMock />
           </div>
         </div>
@@ -248,7 +248,7 @@ export default function LandingPage() {
                 nothing that is not theirs to see.
               </p>
             </div>
-            <p className="flex items-center gap-4 border border-brand/40 bg-bg px-5 py-3 shadow-lift">
+            <p className="flex items-center gap-4 border border-brand/40 bg-bg px-5 py-3 shadow-lift rounded-card">
               <span className="text-3xl font-medium">
                 <CountUp value={ROLES.length} />
               </span>
@@ -260,7 +260,7 @@ export default function LandingPage() {
             </p>
           </div>
           <div data-reveal className="relative flex flex-col justify-end gap-3">
-            <div className="grad-dusk relative w-full overflow-hidden px-4 pt-8 pb-4 sm:pt-24">
+            <div className="grad-dusk relative w-full overflow-hidden px-4 pt-8 pb-4 sm:pt-24 rounded-card">
               <div className="dots-light absolute inset-0 opacity-40" aria-hidden />
               <div className="relative">
                 <CommunityArt />
@@ -280,9 +280,9 @@ export default function LandingPage() {
                   <p
                     role="listitem"
                     key={title as string}
-                    className="flex items-center gap-3 bg-white/95 py-3 pr-6 pl-3 shadow-lift"
+                    className="flex items-center gap-3 bg-white/95 py-3 pr-6 pl-3 shadow-lift rounded-card"
                   >
-                    <span className="grid size-11 place-items-center bg-surface text-brand">
+                    <span className="grid size-11 place-items-center bg-surface text-brand rounded-tile">
                       <I className="size-5" aria-hidden />
                     </span>
                     <span className="text-sm">
@@ -308,7 +308,7 @@ export default function LandingPage() {
         >
           <div className="flex items-start justify-between gap-4">
             <p className="max-w-48 text-white/75">One system, in place of notebooks and sheets</p>
-            <span className="grid size-11 place-items-center bg-white/15" aria-hidden>
+            <span className="grid size-11 place-items-center bg-white/15 rounded-tile" aria-hidden>
               <Mark size={22} />
             </span>
           </div>
@@ -324,7 +324,7 @@ export default function LandingPage() {
           data-reveal
           className="relative grid min-h-96 place-items-center overflow-hidden bg-[#c5e6f5] p-8"
         >
-          <div className="grid w-full max-w-xs gap-4 bg-white p-6 text-center shadow-lift">
+          <div className="grid w-full max-w-xs gap-4 bg-white p-6 text-center shadow-lift rounded-card">
             <p className="font-medium">Scan to check in</p>
             <QrCode className="mx-auto size-40" strokeWidth={1} aria-hidden />
             <p className="text-sm text-muted">Members point their phone camera here.</p>
@@ -345,7 +345,7 @@ export default function LandingPage() {
               <li
                 key={name}
                 data-reveal
-                className="group grid gap-2 border border-line p-5 transition-colors hover:bg-ink hover:text-white md:grid-cols-[1fr_1fr_1.4fr] md:items-center md:gap-8 md:p-8"
+                className="group grid gap-2 border border-line p-5 rounded-card transition-colors hover:bg-ink hover:text-white md:grid-cols-[1fr_1fr_1.4fr] md:items-center md:gap-8 md:p-8"
                 style={{ transitionDelay: `${(i % 3) * 40}ms` }}
               >
                 <h3 className="text-xl font-medium sm:text-2xl">{name}</h3>
@@ -388,9 +388,9 @@ export default function LandingPage() {
             {TEAMS.map(([Icon, name]) => (
               <li
                 key={name}
-                className="flex items-center gap-3 bg-surface p-2 pr-5 text-xl font-medium sm:text-3xl"
+                className="flex items-center gap-3 bg-surface p-2 pr-5 text-xl font-medium sm:text-3xl rounded-control"
               >
-                <span className="grid size-11 place-items-center bg-bg text-brand">
+                <span className="grid size-11 place-items-center bg-bg text-brand rounded-tile">
                   <Icon className="size-5" aria-hidden />
                 </span>
                 {name}
@@ -401,7 +401,7 @@ export default function LandingPage() {
         <figure data-reveal className="grad-dusk relative flex min-h-[30rem] items-end p-4 sm:p-8">
           <div className="dots-light absolute inset-0 opacity-30" aria-hidden />
           <Mark size={260} className="absolute top-10 left-1/2 -translate-x-1/2 text-white/90" />
-          <div className="relative w-full border border-white/25 bg-white/10 p-6 text-white backdrop-blur">
+          <div className="relative w-full border border-white/25 bg-white/10 p-6 text-white backdrop-blur rounded-card">
             <blockquote className="text-2xl leading-snug sm:text-3xl">
               “Let all things be done decently and in order.”
             </blockquote>
@@ -439,11 +439,18 @@ export default function LandingPage() {
             {PLANS.map(([role, name, about], i) => {
               const last = i === PLANS.length - 1;
               return (
-                <div key={role} data-reveal className="flex flex-col gap-5 border border-line p-2">
+                <div
+                  key={role}
+                  data-reveal
+                  className="flex flex-col gap-5 border border-line p-2 rounded-card"
+                >
                   <div
-                    className={cn('grid gap-4 p-4', last ? 'grad-dusk text-white' : 'bg-surface')}
+                    className={cn(
+                      'grid gap-4 rounded-tile p-4',
+                      last ? 'grad-dusk text-white' : 'bg-surface',
+                    )}
                   >
-                    <p className="justify-self-start bg-white px-3 py-1 text-sm font-medium text-ink">
+                    <p className="justify-self-start bg-white px-3 py-1 text-sm font-medium text-ink rounded-full">
                       {name}
                     </p>
                     <p className="text-3xl font-medium">
@@ -514,8 +521,8 @@ export default function LandingPage() {
           </div>
           <div className="grid content-start gap-2">
             {QUESTIONS.map(([question, answer]) => (
-              <details key={question} data-reveal className="group border border-line">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-medium hover:bg-surface [&::-webkit-details-marker]:hidden">
+              <details key={question} data-reveal className="group rounded-card border border-line">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-medium hover:bg-surface [&::-webkit-details-marker]:hidden rounded-card">
                   {question}
                   <Plus
                     className="size-5 shrink-0 transition-transform group-open:rotate-45"

@@ -213,7 +213,7 @@ Brevo, a real S3 bucket, or `prisma migrate deploy` against these migrations.
 
 ## Interface redesign (30 December 2026)
 
-Every web screen rebuilt to the samples supplied: square corners, a logo with no backing shape,
+Every web screen rebuilt to the samples supplied: square page sections with rounded controls and cards, a logo with no backing shape,
 Satoshi type, scroll animations on the public pages, two-panel sign-in and public forms, and a
 dashboard with a grouped, collapsible sidebar, page search, stat cards, tables that stack on phones
 and two-column record pages. No API, permission or database change. New dependency: `lucide-react`.

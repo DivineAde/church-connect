@@ -33,7 +33,7 @@ export function available(site: ChurchSite): Section[] {
   return (Object.keys(SECTIONS) as Section[]).filter((s) => has[s]);
 }
 
-const action = 'inline-flex min-h-11 items-center px-5 font-medium';
+const action = 'inline-flex min-h-11 items-center rounded-btn px-5 font-medium';
 export const primaryLink = `${action} bg-brand text-white shadow-soft hover:brightness-90`;
 export const quietLink = `${action} border border-line bg-bg shadow-soft hover:bg-surface`;
 
@@ -44,8 +44,12 @@ function Entries({ list, level: Heading }: { list: ChurchSite['content']; level:
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((c) => (
-        <li key={c.id} data-reveal className="flex flex-col border border-line bg-bg p-2">
-          <div className="bg-surface p-4">
+        <li
+          key={c.id}
+          data-reveal
+          className="flex flex-col border border-line bg-bg p-2 rounded-card"
+        >
+          <div className="rounded-tile bg-surface p-4">
             {c.subtitle && <p className="text-sm font-medium text-brand">{c.subtitle}</p>}
             <Heading className="mt-1 text-2xl font-medium">{c.title}</Heading>
           </div>
@@ -82,7 +86,7 @@ export function EventList({
         <li
           key={e.id}
           data-reveal
-          className="flex flex-wrap items-center gap-5 border border-line p-4"
+          className="flex flex-wrap items-center gap-5 border border-line p-4 rounded-card"
         >
           {e.imageId && (
             // Served by the API, which decides what is public.
@@ -90,7 +94,7 @@ export function EventList({
               src={publicFile(e.imageId)}
               alt=""
               loading="lazy"
-              className="h-28 w-44 object-cover max-sm:h-48 max-sm:w-full"
+              className="h-28 w-44 object-cover rounded-tile max-sm:h-48 max-sm:w-full"
             />
           )}
           <div className="min-w-0 flex-1">

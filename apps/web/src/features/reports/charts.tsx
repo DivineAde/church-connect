@@ -166,6 +166,7 @@ export function Bars({
             name="Count"
             fill={HUE}
             maxBarSize={horizontal ? 18 : 40}
+            radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
             isAnimationActive={false}
           >
             {horizontal && (
@@ -207,7 +208,10 @@ export function Donut({ title, data }: { title: string; data: Point[] }) {
         <ul className="grid gap-1 text-sm">
           {data.map((d, i) => (
             <li key={d.label} className="flex items-center gap-2">
-              <span className="size-3" style={{ background: SLICES[i % SLICES.length] }} />
+              <span
+                className="size-3 rounded-full"
+                style={{ background: SLICES[i % SLICES.length] }}
+              />
               {d.label}: {d.value}
             </li>
           ))}

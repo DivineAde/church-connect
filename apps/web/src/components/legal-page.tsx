@@ -31,7 +31,9 @@ export function LegalPage({
           </ul>
         </nav>
         <article className="grid gap-8 bg-bg p-6 sm:p-12">
-          <p className="border border-warn/25 bg-warn-soft p-4 text-warn">{draft}</p>
+          <p className="border border-warn/25 bg-warn-soft p-4 text-warn rounded-control">
+            {draft}
+          </p>
           {parts.map(([heading, text]) => (
             <section key={heading} id={id(heading!)} data-reveal className="max-w-2xl">
               <h2 className="text-2xl font-medium">{heading}</h2>

@@ -36,9 +36,9 @@ export function SplitFrame({
               {points.map((point) => (
                 <li
                   key={point}
-                  className="flex items-center gap-3 border border-white/20 bg-white/10 p-3 backdrop-blur"
+                  className="flex items-center gap-3 border border-white/20 bg-white/10 p-3 backdrop-blur rounded-card"
                 >
-                  <span className="grid size-7 shrink-0 place-items-center bg-white text-brand">
+                  <span className="grid size-7 shrink-0 place-items-center bg-white text-brand rounded-tile">
                     <Check className="size-4" aria-hidden />
                   </span>
                   {point}

@@ -95,7 +95,10 @@ export function Panel({
   return (
     <section
       aria-labelledby={id}
-      className={cn('grid min-w-0 grid-cols-1 content-start border border-line bg-bg', className)}
+      className={cn(
+        'grid min-w-0 grid-cols-1 content-start rounded-card border border-line bg-bg',
+        className,
+      )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div className="min-w-0">
@@ -127,7 +130,7 @@ export function Stat({
   icon?: typeof Inbox;
 }) {
   return (
-    <div className="grid min-w-0 content-start gap-1 border border-line bg-bg p-4 sm:p-5">
+    <div className="grid min-w-0 content-start gap-1 border border-line bg-bg p-4 sm:p-5 rounded-card">
       <p className="flex items-start justify-between gap-2 text-sm font-medium">
         {label}
         {Icon && <Icon className="size-4 shrink-0 text-muted" aria-hidden />}
@@ -140,7 +143,7 @@ export function Stat({
 
 export function Facts({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="grid gap-px border border-line bg-line sm:grid-cols-2">
+    <dl className="grid gap-px border border-line bg-line sm:grid-cols-2 overflow-hidden rounded-card">
       {items.map(([term, detail]) => (
         <div key={term} className="min-w-0 bg-bg p-4 last:odd:sm:col-span-2">
           <dt className="text-sm text-muted">{term}</dt>
@@ -162,7 +165,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
     <span
       aria-hidden
       className={cn(
-        'grid size-10 shrink-0 place-items-center bg-chart text-sm font-bold text-white',
+        'grid size-10 shrink-0 place-items-center bg-chart text-sm font-bold text-white rounded-full',
         className,
       )}
     >
@@ -207,7 +210,7 @@ export function Table({
   rows: { key: string; cells: ReactNode[] }[];
 }) {
   return (
-    <div className="border border-line bg-bg">
+    <div className="overflow-hidden rounded-card border border-line bg-bg">
       <table className="stack-table w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface">
@@ -254,7 +257,7 @@ export function Tabs<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="flex max-w-full justify-self-start overflow-x-auto border border-line bg-surface p-1"
+      className="flex max-w-full justify-self-start overflow-x-auto border border-line bg-surface p-1 rounded-control"
     >
       {items.map(([item, text]) => (
         <button
@@ -262,7 +265,7 @@ export function Tabs<T extends string>({
           type="button"
           aria-pressed={value === item}
           onClick={() => onChange(item)}
-          className="min-h-11 shrink-0 cursor-pointer px-4 text-sm font-medium text-muted hover:text-ink aria-pressed:bg-bg aria-pressed:text-ink aria-pressed:shadow-soft"
+          className="min-h-11 shrink-0 cursor-pointer px-4 text-sm rounded-tile font-medium text-muted hover:text-ink aria-pressed:bg-bg aria-pressed:text-ink aria-pressed:shadow-soft"
         >
           {text}
         </button>
@@ -361,7 +364,7 @@ export function Loaded<T>({
   const data = query.data.data;
   if (empty && Array.isArray(data) && data.length === 0) {
     return (
-      <div className="grid justify-items-center gap-3 border border-dashed border-line-strong bg-bg p-8 text-center">
+      <div className="grid justify-items-center gap-3 border border-dashed border-line-strong bg-bg p-8 text-center rounded-card">
         <Inbox className="size-8 text-muted" strokeWidth={1.5} aria-hidden />
         <p className="text-muted">{empty}</p>
       </div>
@@ -371,7 +374,9 @@ export function Loaded<T>({
 }
 
 export const Rows = ({ children }: { children: ReactNode }) => (
-  <ul className="divide-y divide-line border border-line bg-bg">{children}</ul>
+  <ul className="divide-y divide-line border border-line bg-bg overflow-hidden rounded-card">
+    {children}
+  </ul>
 );
 export const Row = ({ children }: { children: ReactNode }) => (
   <li className="flex flex-wrap items-center justify-between gap-3 p-4">{children}</li>
@@ -423,7 +428,7 @@ export function Modal({
       ref={ref}
       aria-labelledby={id}
       onClose={onClose}
-      className="m-auto max-h-[90dvh] w-[min(34rem,calc(100%-2rem))] bg-bg text-ink shadow-lift backdrop:bg-[#07080b]/65 backdrop:backdrop-blur-sm max-sm:mb-0 max-sm:w-full max-sm:max-w-full"
+      className="m-auto max-h-[90dvh] rounded-card max-sm:rounded-b-none w-[min(34rem,calc(100%-2rem))] bg-bg text-ink shadow-lift backdrop:bg-[#07080b]/65 backdrop:backdrop-blur-sm max-sm:mb-0 max-sm:w-full max-sm:max-w-full"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-bg py-2 pr-2 pl-5">
         <h2 id={id} className="text-xl font-bold">
@@ -433,7 +438,7 @@ export function Modal({
           type="button"
           aria-label="Dismiss"
           onClick={() => ref.current?.close()}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center hover:bg-surface"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center hover:bg-surface rounded-tile"
         >
           <X className="size-5" aria-hidden />
         </button>
@@ -685,7 +690,7 @@ export function Switch({
       <input
         type="checkbox"
         role="switch"
-        className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none bg-line-strong transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:bg-white before:transition-transform checked:bg-chart checked:before:translate-x-5 disabled:opacity-60"
+        className="relative h-6 w-11 shrink-0 cursor-pointer appearance-none bg-line-strong transition-colors rounded-full before:rounded-full before:absolute before:top-0.5 before:left-0.5 before:size-5 before:bg-white before:transition-transform checked:bg-chart checked:before:translate-x-5 disabled:opacity-60"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}

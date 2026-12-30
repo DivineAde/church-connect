@@ -27,17 +27,21 @@ export default async function ChurchEvent({ params }: Props) {
     <article className="mx-auto grid max-w-[84rem] gap-4 px-2 py-2 sm:px-4 lg:grid-cols-[3fr_2fr]">
       <div className="grid content-start gap-6 bg-bg p-6 sm:p-12">
         {event.imageId && (
-          <img src={publicFile(event.imageId)} alt="" className="w-full object-cover" />
+          <img
+            src={publicFile(event.imageId)}
+            alt=""
+            className="w-full rounded-card object-cover"
+          />
         )}
         <h1 className="text-4xl font-medium sm:text-6xl">{event.title}</h1>
         <p className="max-w-prose leading-relaxed whitespace-pre-line">{event.description}</p>
       </div>
       <div className="grid content-start gap-4 self-start bg-bg p-6 sm:p-8 lg:sticky lg:top-32">
-        <div className="grid gap-1 bg-surface p-4">
+        <div className="grid gap-1 bg-surface p-4 rounded-control">
           <p className="text-sm text-muted">When</p>
           <p className="text-lg font-medium">{when(event.startsAt)}</p>
         </div>
-        <div className="grid gap-1 bg-surface p-4">
+        <div className="grid gap-1 bg-surface p-4 rounded-control">
           <p className="text-sm text-muted">Where</p>
           <p className="text-lg font-medium">{event.location}</p>
         </div>
