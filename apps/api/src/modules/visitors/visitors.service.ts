@@ -148,6 +148,22 @@ export class VisitorsService {
       });
       if (!claimed.count) throw new ConflictException('This visitor is already a member.');
       const v = await tx.visitor.findUniqueOrThrow({ where: { id } });
+      // They may have registered an account already, which gave them a record.
+      const own =
+        v.email &&
+        (await tx.member.findFirst({
+          where: {
+            churchId: auth.churchId,
+            email: v.email,
+            firstName: { equals: v.firstName, mode: 'insensitive' },
+            lastName: { equals: v.lastName, mode: 'insensitive' },
+            status: { not: 'ARCHIVED' },
+          },
+        }));
+      if (own) {
+        await tx.visitor.update({ where: { id }, data: { memberId: own.id } });
+        return own;
+      }
       const member = await tx.member.create({
         data: {
           churchId: auth.churchId,

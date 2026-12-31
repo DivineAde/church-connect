@@ -23,6 +23,7 @@ const LOCK_MS = 15 * 60_000;
 const ROTATION_GRACE_MS = 10_000;
 
 export const hashPassword = (password: string) => argon2.hash(password, { type: argon2.argon2id });
+import { ensureMemberRecord } from '../members/account-link';
 
 @Injectable()
 export class AuthService {
@@ -78,6 +79,7 @@ export class AuthService {
     await this.prisma.$transaction(async (tx) => {
       const user = await this.consumeToken(tx, token, 'EMAIL_VERIFY');
       await tx.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
+      await ensureMemberRecord(tx, user.id);
       await this.audit(tx, user, 'auth.email_verified');
       await this.mail.queue(tx, {
         to: user.email,
@@ -124,6 +126,7 @@ export class AuthService {
           emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
         },
       });
+      if (!user.emailVerifiedAt) await ensureMemberRecord(tx, user.id);
       await this.revokeAll(tx, user.id);
       await this.audit(tx, user, 'auth.password_reset');
     });

@@ -28,6 +28,7 @@ describe('Authentication and permissions', () => {
     });
     await prisma.auditLog.deleteMany({ where: { actorId: { in: users.map((u) => u.id) } } });
     await prisma.emailDelivery.deleteMany({ where: { to: { endsWith: `-${run}@example.com` } } });
+    await prisma.member.deleteMany({ where: { email: { endsWith: `-${run}@example.com` } } });
     await prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
     await app.close();
   });
@@ -93,6 +94,25 @@ describe('Authentication and permissions', () => {
     expect(me.body.data.roles).toEqual(['MEMBER']);
   });
 
+  it('puts a verified newcomer on the register as pending, or links the record staff made', async () => {
+    const fresh = `fresh-${run}@example.com`;
+    await signUp(fresh);
+    const created = await prisma.member.findFirstOrThrow({ where: { email: fresh } });
+    expect(created).toMatchObject({ status: 'PENDING', firstName: 'Test', lastName: 'Person' });
+    expect(created.userId).not.toBeNull();
+
+    const known = `known-${run}@example.com`;
+    const { churchId } = created;
+    await prisma.member.create({
+      data: { churchId, number: `K${run}`, firstName: 'Ada', lastName: 'Obi', email: known },
+    });
+    await signUp(known);
+    const linked = await prisma.member.findMany({ where: { email: known } });
+    expect(linked).toHaveLength(1);
+    expect(linked[0]).toMatchObject({ status: 'ACTIVE', firstName: 'Ada' });
+    expect(linked[0]!.userId).not.toBeNull();
+  });
+
   it('refuses a member the user list and self-assigned roles', async () => {
     const b = await browser();
     await b.post('/auth/login', { email, password }).expect(200);
@@ -153,7 +173,7 @@ describe('Authentication and permissions', () => {
     const target = await prisma.user.findUniqueOrThrow({ where: { email } });
 
     const list = await admin.agent.get(`/api/v1/users?search=${run}`).expect(200);
-    expect(list.body.meta.total).toBe(2);
+    expect(list.body.meta.total).toBe(4);
     await admin.put(`/users/${target.id}/roles`, { roles: ['USHER'] }).expect(200);
     await admin.put(`/users/${target.id}/roles`, { roles: ['SUPER_ADMIN'] }).expect(403);
     await admin.put(`/users/${target.id}/roles`, { roles: ['WELFARE_OFFICER'] }).expect(403);

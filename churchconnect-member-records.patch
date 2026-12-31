@@ -1,0 +1,285 @@
+From 7f373ab1b90e021c6c76196fa4b3a70bc65480d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:47:57 +0100
+Subject: [PATCH] Put verified accounts on the membership register as pending
+
+Link an unclaimed record with the same email, or create a PENDING one.
+Shared, archived or claimed addresses are left for staff. Visitor conversion
+reuses a record the person already has. db:link-members catches up older accounts.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SGNBXQaZynYC3iNgZW4rPB
+---
+ apps/api/package.json                         |  3 +-
+ apps/api/prisma/link-members.ts               | 40 +++++++++++++++
+ apps/api/src/modules/auth/auth.service.ts     |  3 ++
+ apps/api/src/modules/members/account-link.ts  | 50 +++++++++++++++++++
+ .../src/modules/members/members.service.ts    |  8 ++-
+ .../src/modules/visitors/visitors.service.ts  | 16 ++++++
+ apps/api/test/auth.e2e-spec.ts                | 22 +++++++-
+ package.json                                  |  3 +-
+ 8 files changed, 137 insertions(+), 8 deletions(-)
+ create mode 100644 apps/api/prisma/link-members.ts
+ create mode 100644 apps/api/src/modules/members/account-link.ts
+
+diff --git a/apps/api/package.json b/apps/api/package.json
+index 812436f..da22dab 100644
+--- a/apps/api/package.json
++++ b/apps/api/package.json
+@@ -16,7 +16,8 @@
+     "prisma:migrate": "prisma migrate dev",
+     "prisma:migrate:deploy": "prisma migrate deploy",
+     "prisma:seed": "tsx prisma/seed.ts",
+-    "db:demo": "tsx prisma/demo.ts"
++    "db:demo": "tsx prisma/demo.ts",
++    "db:link-members": "tsx prisma/link-members.ts"
+   },
+   "dependencies": {
+     "@aws-sdk/client-s3": "^3.1198.0",
+diff --git a/apps/api/prisma/link-members.ts b/apps/api/prisma/link-members.ts
+new file mode 100644
+index 0000000..06e26aa
+--- /dev/null
++++ b/apps/api/prisma/link-members.ts
+@@ -0,0 +1,40 @@
++/**
++ * One-off catch-up for accounts verified before registration started creating member records.
++ * Links or creates a PENDING record for each. Safe to run again.
++ */
++import 'dotenv/config';
++import { PrismaPg } from '@prisma/adapter-pg';
++import { PrismaClient } from '../src/generated/prisma/client';
++import { ensureMemberRecord } from '../src/modules/members/account-link';
++
++const prisma = new PrismaClient({
++  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
++});
++
++async function main() {
++  const users = await prisma.user.findMany({
++    where: {
++      status: 'ACTIVE',
++      emailVerifiedAt: { not: null },
++      member: null,
++      roles: { some: { role: 'MEMBER' } },
++    },
++    orderBy: { createdAt: 'asc' },
++    select: { id: true },
++  });
++  const count = { created: 0, linked: 0, skipped: 0 };
++  for (const { id } of users) {
++    count[await prisma.$transaction((tx) => ensureMemberRecord(tx, id))]++;
++  }
++  console.log(
++    `Pending records created: ${count.created}. Existing records linked: ${count.linked}. ` +
++      `Left for staff (shared or archived email): ${count.skipped}.`,
++  );
++}
++
++main()
++  .catch((error: unknown) => {
++    console.error(error instanceof Error ? error.message : error);
++    process.exitCode = 1;
++  })
++  .finally(() => prisma.$disconnect());
+diff --git a/apps/api/src/modules/auth/auth.service.ts b/apps/api/src/modules/auth/auth.service.ts
+index 851e074..48d1f1c 100644
+--- a/apps/api/src/modules/auth/auth.service.ts
++++ b/apps/api/src/modules/auth/auth.service.ts
+@@ -23,6 +23,7 @@ const LOCK_MS = 15 * 60_000;
+ const ROTATION_GRACE_MS = 10_000;
+ 
+ export const hashPassword = (password: string) => argon2.hash(password, { type: argon2.argon2id });
++import { ensureMemberRecord } from '../members/account-link';
+ 
+ @Injectable()
+ export class AuthService {
+@@ -78,6 +79,7 @@ export class AuthService {
+     await this.prisma.$transaction(async (tx) => {
+       const user = await this.consumeToken(tx, token, 'EMAIL_VERIFY');
+       await tx.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
++      await ensureMemberRecord(tx, user.id);
+       await this.audit(tx, user, 'auth.email_verified');
+       await this.mail.queue(tx, {
+         to: user.email,
+@@ -124,6 +126,7 @@ export class AuthService {
+           emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+         },
+       });
++      if (!user.emailVerifiedAt) await ensureMemberRecord(tx, user.id);
+       await this.revokeAll(tx, user.id);
+       await this.audit(tx, user, 'auth.password_reset');
+     });
+diff --git a/apps/api/src/modules/members/account-link.ts b/apps/api/src/modules/members/account-link.ts
+new file mode 100644
+index 0000000..5a85065
+--- /dev/null
++++ b/apps/api/src/modules/members/account-link.ts
+@@ -0,0 +1,50 @@
++import type { Prisma } from '../../generated/prisma/client';
++
++export async function nextMemberNumber(tx: Prisma.TransactionClient, churchId: string) {
++  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${churchId}))`;
++  const last = await tx.member.findFirst({ where: { churchId }, orderBy: { number: 'desc' } });
++  const next = last ? Number(last.number.slice(1)) + 1 : 1;
++  return `M${String(next).padStart(5, '0')}`;
++}
++
++/**
++ * Gives a verified account its place in the membership register. Call only once the person has
++ * proved they own the address. A single unclaimed record with that email is linked; with none, a
++ * PENDING record is created for staff to review. Anything ambiguous (a shared, archived or already
++ * claimed address) is left for an administrator.
++ */
++export async function ensureMemberRecord(tx: Prisma.TransactionClient, userId: string) {
++  const user = await tx.user.findUniqueOrThrow({
++    where: { id: userId },
++    include: { member: true, roles: true },
++  });
++  if (user.member || !user.roles.some((r) => r.role === 'MEMBER')) return 'skipped';
++
++  const matches = await tx.member.findMany({
++    where: { churchId: user.churchId, email: user.email },
++    take: 2,
++  });
++  const [match] = matches;
++  if (match) {
++    if (matches.length > 1 || match.userId || match.status === 'ARCHIVED') return 'skipped';
++    await tx.member.update({ where: { id: match.id }, data: { userId } });
++    return 'linked';
++  }
++
++  const [firstName = user.name, ...rest] = user.name.trim().split(/\s+/);
++  const member = await tx.member.create({
++    data: {
++      churchId: user.churchId,
++      userId,
++      number: await nextMemberNumber(tx, user.churchId),
++      firstName,
++      lastName: rest.join(' '),
++      email: user.email,
++      status: 'PENDING',
++    },
++  });
++  await tx.membershipHistory.create({
++    data: { memberId: member.id, toStatus: 'PENDING', actorId: userId },
++  });
++  return 'created';
++}
+diff --git a/apps/api/src/modules/members/members.service.ts b/apps/api/src/modules/members/members.service.ts
+index 021a40e..1c4c5e9 100644
+--- a/apps/api/src/modules/members/members.service.ts
++++ b/apps/api/src/modules/members/members.service.ts
+@@ -23,6 +23,7 @@ const HEADERS = [
+   'joinedAt',
+ ];
+ const MAX_IMPORT = 500;
++import { nextMemberNumber } from './account-link';
+ 
+ @Injectable()
+ export class MembersService {
+@@ -124,11 +125,8 @@ export class MembersService {
+   }
+ 
+   /** Serialises number allocation for one church until the transaction ends. */
+-  async nextNumber(tx: Prisma.TransactionClient, churchId: string) {
+-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${churchId}))`;
+-    const last = await tx.member.findFirst({ where: { churchId }, orderBy: { number: 'desc' } });
+-    const next = last ? Number(last.number.slice(1)) + 1 : 1;
+-    return `M${String(next).padStart(5, '0')}`;
++  nextNumber(tx: Prisma.TransactionClient, churchId: string) {
++    return nextMemberNumber(tx, churchId);
+   }
+ 
+   private data(dto: MemberDto) {
+diff --git a/apps/api/src/modules/visitors/visitors.service.ts b/apps/api/src/modules/visitors/visitors.service.ts
+index 9eddfb0..f9b90e0 100644
+--- a/apps/api/src/modules/visitors/visitors.service.ts
++++ b/apps/api/src/modules/visitors/visitors.service.ts
+@@ -148,6 +148,22 @@ export class VisitorsService {
+       });
+       if (!claimed.count) throw new ConflictException('This visitor is already a member.');
+       const v = await tx.visitor.findUniqueOrThrow({ where: { id } });
++      // They may have registered an account already, which gave them a record.
++      const own =
++        v.email &&
++        (await tx.member.findFirst({
++          where: {
++            churchId: auth.churchId,
++            email: v.email,
++            firstName: { equals: v.firstName, mode: 'insensitive' },
++            lastName: { equals: v.lastName, mode: 'insensitive' },
++            status: { not: 'ARCHIVED' },
++          },
++        }));
++      if (own) {
++        await tx.visitor.update({ where: { id }, data: { memberId: own.id } });
++        return own;
++      }
+       const member = await tx.member.create({
+         data: {
+           churchId: auth.churchId,
+diff --git a/apps/api/test/auth.e2e-spec.ts b/apps/api/test/auth.e2e-spec.ts
+index 016a445..a36cf49 100644
+--- a/apps/api/test/auth.e2e-spec.ts
++++ b/apps/api/test/auth.e2e-spec.ts
+@@ -28,6 +28,7 @@ describe('Authentication and permissions', () => {
+     });
+     await prisma.auditLog.deleteMany({ where: { actorId: { in: users.map((u) => u.id) } } });
+     await prisma.emailDelivery.deleteMany({ where: { to: { endsWith: `-${run}@example.com` } } });
++    await prisma.member.deleteMany({ where: { email: { endsWith: `-${run}@example.com` } } });
+     await prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } });
+     await app.close();
+   });
+@@ -93,6 +94,25 @@ describe('Authentication and permissions', () => {
+     expect(me.body.data.roles).toEqual(['MEMBER']);
+   });
+ 
++  it('puts a verified newcomer on the register as pending, or links the record staff made', async () => {
++    const fresh = `fresh-${run}@example.com`;
++    await signUp(fresh);
++    const created = await prisma.member.findFirstOrThrow({ where: { email: fresh } });
++    expect(created).toMatchObject({ status: 'PENDING', firstName: 'Test', lastName: 'Person' });
++    expect(created.userId).not.toBeNull();
++
++    const known = `known-${run}@example.com`;
++    const { churchId } = created;
++    await prisma.member.create({
++      data: { churchId, number: `K${run}`, firstName: 'Ada', lastName: 'Obi', email: known },
++    });
++    await signUp(known);
++    const linked = await prisma.member.findMany({ where: { email: known } });
++    expect(linked).toHaveLength(1);
++    expect(linked[0]).toMatchObject({ status: 'ACTIVE', firstName: 'Ada' });
++    expect(linked[0]!.userId).not.toBeNull();
++  });
++
+   it('refuses a member the user list and self-assigned roles', async () => {
+     const b = await browser();
+     await b.post('/auth/login', { email, password }).expect(200);
+@@ -153,7 +173,7 @@ describe('Authentication and permissions', () => {
+     const target = await prisma.user.findUniqueOrThrow({ where: { email } });
+ 
+     const list = await admin.agent.get(`/api/v1/users?search=${run}`).expect(200);
+-    expect(list.body.meta.total).toBe(2);
++    expect(list.body.meta.total).toBe(4);
+     await admin.put(`/users/${target.id}/roles`, { roles: ['USHER'] }).expect(200);
+     await admin.put(`/users/${target.id}/roles`, { roles: ['SUPER_ADMIN'] }).expect(403);
+     await admin.put(`/users/${target.id}/roles`, { roles: ['WELFARE_OFFICER'] }).expect(403);
+diff --git a/package.json b/package.json
+index e2132e8..df75bf0 100644
+--- a/package.json
++++ b/package.json
+@@ -17,7 +17,8 @@
+     "db:generate": "pnpm --filter @churchconnect/api prisma:generate",
+     "db:migrate": "pnpm --filter @churchconnect/api prisma:migrate",
+     "db:seed": "pnpm --filter @churchconnect/api prisma:seed",
+-    "db:demo": "pnpm --filter @churchconnect/api db:demo"
++    "db:demo": "pnpm --filter @churchconnect/api db:demo",
++    "db:link-members": "pnpm --filter @churchconnect/api db:link-members"
+   },
+   "devDependencies": {
+     "prettier": "^3.6.0",
+-- 
+2.43.0
+

@@ -23,6 +23,7 @@ const HEADERS = [
   'joinedAt',
 ];
 const MAX_IMPORT = 500;
+import { nextMemberNumber } from './account-link';
 
 @Injectable()
 export class MembersService {
@@ -124,11 +125,8 @@ export class MembersService {
   }
 
   /** Serialises number allocation for one church until the transaction ends. */
-  async nextNumber(tx: Prisma.TransactionClient, churchId: string) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${churchId}))`;
-    const last = await tx.member.findFirst({ where: { churchId }, orderBy: { number: 'desc' } });
-    const next = last ? Number(last.number.slice(1)) + 1 : 1;
-    return `M${String(next).padStart(5, '0')}`;
+  nextNumber(tx: Prisma.TransactionClient, churchId: string) {
+    return nextMemberNumber(tx, churchId);
   }
 
   private data(dto: MemberDto) {
