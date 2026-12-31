@@ -16,6 +16,7 @@ import {
   Video,
 } from 'lucide-react';
 import Link from 'next/link';
+import { JoinLink } from '@/components/account-links';
 import type { ReactNode } from 'react';
 import { CountUp } from '@/components/count-up';
 import { Mark } from '@/components/logo';
@@ -133,7 +134,7 @@ const QUESTIONS = [
   ],
 ];
 
-const band = 'mx-auto max-w-[84rem] px-2 py-2 sm:px-4';
+const band = 'py-1';
 const panel = 'relative overflow-hidden bg-bg';
 
 function Tag({ children, light }: { children: ReactNode; light?: boolean }) {
@@ -214,9 +215,7 @@ export default function LandingPage() {
               <Link href="/#modules" className={buttonClass('secondary')}>
                 See the modules
               </Link>
-              <Link href="/register" className={buttonClass()}>
-                Create an account
-              </Link>
+              <JoinLink className={buttonClass()} />
             </div>
           </div>
         </div>
@@ -234,7 +233,7 @@ export default function LandingPage() {
       </section>
 
       <section id="about" className={band}>
-        <div className={cn(panel, 'grid gap-10 p-6 sm:p-12 lg:grid-cols-2')}>
+        <div className={cn(panel, 'wide grid gap-10 p-6 sm:p-12 lg:grid-cols-2')}>
           <div className="dots absolute inset-0" aria-hidden />
           <div data-reveal className="relative grid content-start justify-items-start gap-8">
             <Tag>About</Tag>
@@ -301,7 +300,7 @@ export default function LandingPage() {
         <Marquee items={EVERYTHING} />
       </div>
 
-      <section className={cn(band, 'grid gap-4 md:grid-cols-2')} aria-label="At a glance">
+      <section className={cn(band, 'grid gap-2 md:grid-cols-2')} aria-label="At a glance">
         <div
           data-reveal
           className="grad-deep flex min-h-96 flex-col justify-between p-8 text-white"
@@ -333,7 +332,7 @@ export default function LandingPage() {
       </section>
 
       <section id="modules" className={band}>
-        <div className={cn(panel, 'p-4 py-14 sm:p-12')}>
+        <div className={cn(panel, 'wide p-4 py-14 sm:p-12')}>
           <div data-reveal className="grid justify-items-center gap-5 text-center">
             <Tag>Modules</Tag>
             <h2 className="max-w-2xl text-4xl leading-[1.12] font-medium sm:text-5xl">
@@ -376,7 +375,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className={cn(band, 'grid gap-4 lg:grid-cols-2')}>
+      <section className={cn(band, 'grid gap-2 lg:grid-cols-2')}>
         <div data-reveal className={cn(panel, 'flex flex-col justify-between gap-16 p-6 sm:p-10')}>
           <div className="grid justify-items-start gap-6">
             <Tag>Departments</Tag>
@@ -413,7 +412,7 @@ export default function LandingPage() {
       </section>
 
       <section className={band}>
-        <div className="grad-sky relative overflow-hidden p-4 py-10 sm:p-12">
+        <div className="wide grad-sky relative overflow-hidden p-4 py-10 sm:p-12">
           <div className="dots-light absolute inset-0 opacity-40" aria-hidden />
           <div className="relative">
             <Steps />
@@ -422,7 +421,7 @@ export default function LandingPage() {
       </section>
 
       <section id="roles" className={band}>
-        <div className={cn(panel, 'p-4 py-14 sm:p-12')}>
+        <div className={cn(panel, 'wide p-4 py-14 sm:p-12')}>
           <div data-reveal className="grid gap-6 md:grid-cols-2 md:items-end">
             <div className="grid justify-items-start gap-5">
               <Tag>Roles</Tag>
@@ -483,9 +482,7 @@ export default function LandingPage() {
                       );
                     })}
                   </ul>
-                  <Link href="/register" className={buttonClass('primary', 'mt-auto')}>
-                    Create an account
-                  </Link>
+                  <JoinLink className={buttonClass('primary', 'mt-auto')} />
                 </div>
               );
             })}
@@ -494,7 +491,7 @@ export default function LandingPage() {
       </section>
 
       <section id="security" className={band}>
-        <div className={cn(panel, 'p-4 py-14 sm:p-12')}>
+        <div className={cn(panel, 'wide p-4 py-14 sm:p-12')}>
           <div data-reveal className="mb-10 grid justify-items-start gap-5">
             <Tag>Security</Tag>
             <h2 className="max-w-lg text-4xl leading-[1.12] font-medium sm:text-5xl">
@@ -508,7 +505,7 @@ export default function LandingPage() {
       </section>
 
       <section id="questions" className={band}>
-        <div className={cn(panel, 'grid gap-10 p-4 py-14 sm:p-12 lg:grid-cols-[2fr_3fr]')}>
+        <div className={cn(panel, 'wide grid gap-10 p-4 py-14 sm:p-12 lg:grid-cols-[2fr_3fr]')}>
           <div data-reveal className="grid content-start justify-items-start gap-6">
             <Tag>Questions</Tag>
             <h2 className="text-4xl leading-[1.08] font-medium sm:text-6xl">
@@ -557,9 +554,7 @@ export default function LandingPage() {
               Create your account, confirm your email and your church administrator can link you to
               your member record.
             </p>
-            <Link href="/register" className={buttonClass('light')}>
-              Create an account
-            </Link>
+            <JoinLink className={buttonClass('light')} />
           </div>
         </div>
       </section>

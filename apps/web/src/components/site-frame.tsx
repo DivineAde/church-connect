@@ -1,7 +1,7 @@
-import { buttonClass } from '@churchconnect/ui';
 import { ArrowUp, Menu } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { HeaderAccount } from './account-links';
 import { Logo } from './logo';
 import { MobileMenu } from './mobile-menu';
 import { ScrollFx } from './scroll-fx';
@@ -22,7 +22,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     <>
       <ScrollFx />
       <header className="sticky top-0 z-40 bg-page/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[84rem] items-center justify-between gap-4 px-3 py-3 sm:px-6">
+        <div className="wide flex items-center justify-between gap-4 py-3">
           <Link
             href="/"
             aria-label="ChurchConnect home"
@@ -45,24 +45,16 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/login" className={buttonClass('ghost', 'max-sm:hidden')}>
-              Sign in
-            </Link>
-            <Link href="/register" className={buttonClass('primary', 'max-sm:hidden')}>
-              Create an account
-            </Link>
-            <MobileMenu
-              icon={<Menu className="size-5" />}
-              links={[...LINKS, ['/login', 'Sign in'], ['/register', 'Create an account']]}
-            />
+            <HeaderAccount />
+            <MobileMenu icon={<Menu className="size-5" />} links={[...LINKS]} withAccount />
           </div>
         </div>
       </header>
       {children}
-      <footer className="on-ink px-2 pt-4 pb-2 sm:px-4 sm:pb-4">
-        <div className="relative mx-auto max-w-[84rem] overflow-hidden bg-[#0a0b0e] text-white">
+      <footer className="on-ink pt-1">
+        <div className="relative overflow-hidden bg-[#0a0b0e] text-white">
           <div className="dots-light absolute inset-0 opacity-40" aria-hidden />
-          <div className="relative grid gap-10 p-6 sm:p-12 md:grid-cols-[2fr_1fr_1fr_1fr]">
+          <div className="wide relative grid gap-10 py-10 sm:py-12 md:grid-cols-[2fr_1fr_1fr_1fr]">
             <div className="grid content-start gap-4">
               <Logo className="text-3xl" size={44} />
               <p className="max-w-xs text-white/75">
@@ -100,7 +92,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               </div>
             ))}
           </div>
-          <div className="relative mx-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 py-4 sm:mx-12">
+          <div className="wide relative flex flex-wrap items-center justify-between gap-3 border-t border-white/15 py-4">
             <p className="text-sm text-white/70">© {new Date().getFullYear()} ChurchConnect</p>
             <a href="#" className={`${foot} gap-2 text-sm`}>
               Back to top <ArrowUp className="size-4" aria-hidden />

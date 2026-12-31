@@ -221,7 +221,7 @@ export default function DashboardPage() {
           <Loaded query={attendance} empty="Your check-ins will appear here.">
             {(list) => (
               <ul className="divide-y divide-line">
-                {list.map((a) => (
+                {list.slice(0, 6).map((a) => (
                   <li key={a.id} className="flex justify-between gap-3 py-3 text-sm">
                     <span className="min-w-0 font-medium break-words">{a.title}</span>
                     <span className="shrink-0 text-muted">{day(a.startsAt)}</span>

@@ -24,7 +24,7 @@ export default async function ChurchEvent({ params }: Props) {
   if (!site) return null;
   if (!event) notFound();
   return (
-    <article className="mx-auto grid max-w-[84rem] gap-4 px-2 py-2 sm:px-4 lg:grid-cols-[3fr_2fr]">
+    <article className="grid gap-2 py-1 lg:grid-cols-[3fr_2fr]">
       <div className="grid content-start gap-6 bg-bg p-6 sm:p-12">
         {event.imageId && (
           <img

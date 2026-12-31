@@ -10,12 +10,12 @@ export function LegalPage({
 }) {
   const id = (heading: string) => heading.toLowerCase().replace(/[^a-z]+/g, '-');
   return (
-    <main id="main" className="mx-auto grid max-w-[84rem] gap-4 px-2 py-2 sm:px-4">
+    <main id="main" className="grid gap-2 py-1">
       <div className="relative overflow-hidden bg-bg px-5 py-16 text-center">
         <div className="dots absolute inset-0" aria-hidden />
         <h1 className="headline enter relative text-4xl font-medium sm:text-6xl">{title}</h1>
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[18rem_1fr]">
+      <div className="wide grid items-start gap-4 bg-bg py-4 lg:grid-cols-[18rem_1fr]">
         <nav aria-label="On this page" className="bg-bg p-5 lg:sticky lg:top-24">
           <ul>
             {parts.map(([heading]) => (

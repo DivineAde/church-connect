@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @churchconnect/api prisma:generate",
     "db:migrate": "pnpm --filter @churchconnect/api prisma:migrate",
-    "db:seed": "pnpm --filter @churchconnect/api prisma:seed"
+    "db:seed": "pnpm --filter @churchconnect/api prisma:seed",
+    "db:demo": "pnpm --filter @churchconnect/api db:demo"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

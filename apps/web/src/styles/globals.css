@@ -220,3 +220,8 @@ h3 {
 .stack-table td button {
   white-space: nowrap;
 }
+
+/* Full-bleed blocks: the background spans the screen, the contents stay in a readable column. */
+.wide {
+  padding-inline: max(1.25rem, calc((100% - 80rem) / 2));
+}

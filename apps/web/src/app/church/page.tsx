@@ -13,9 +13,9 @@ export default async function ChurchHome() {
   );
 
   return (
-    <div className="mx-auto grid max-w-[84rem] gap-4 px-2 py-2 sm:px-4">
+    <div className="grid gap-2 py-1">
       <section className="bg-brand text-white">
-        <div className="on-ink relative grid items-center gap-10 overflow-hidden px-6 py-16 sm:px-12 md:grid-cols-[3fr_2fr] md:py-24">
+        <div className="on-ink relative grid items-center gap-10 overflow-hidden wide py-16 md:grid-cols-[3fr_2fr] md:py-24">
           <div className="dots-light absolute inset-0 opacity-60" aria-hidden />
           <div className="enter relative grid gap-6">
             <h1 className="text-5xl leading-[1.05] font-medium md:text-7xl">
@@ -45,7 +45,7 @@ export default async function ChurchHome() {
       </section>
 
       {announcements.length > 0 && (
-        <section aria-labelledby="news" className="bg-bg p-6 sm:p-12">
+        <section aria-labelledby="news" className="wide bg-bg py-10 sm:py-12">
           <h2 id="news" className="text-3xl font-medium sm:text-4xl">
             Announcements
           </h2>
@@ -61,7 +61,7 @@ export default async function ChurchHome() {
       )}
 
       {order.map((s) => (
-        <section key={s} aria-labelledby={s} className="grid gap-8 bg-bg p-6 sm:p-12">
+        <section key={s} aria-labelledby={s} className="wide grid gap-8 bg-bg py-10 sm:py-12">
           <h2 id={s} data-reveal className="text-3xl font-medium sm:text-5xl">
             {SECTIONS[s]}
           </h2>

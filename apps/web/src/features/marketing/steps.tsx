@@ -2,7 +2,7 @@
 
 import { buttonClass } from '@churchconnect/ui';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { JoinLink } from '@/components/account-links';
 import { useState } from 'react';
 
 const STEPS = [
@@ -86,9 +86,7 @@ export function Steps() {
             </h3>
             <p className="max-w-md leading-relaxed text-muted">{current.text}</p>
           </div>
-          <Link href="/register" className={buttonClass('primary', 'mt-auto justify-self-start')}>
-            Create an account
-          </Link>
+          <JoinLink className={buttonClass('primary', 'mt-auto justify-self-start')} />
         </div>
       </div>
     </div>

@@ -17,8 +17,8 @@ export function SplitFrame({
 }) {
   return (
     <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-2">
-      <aside className="p-3 max-lg:hidden">
-        <div className="grad-dusk on-ink sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col justify-between gap-8 overflow-hidden p-10 text-white xl:p-14">
+      <aside className="max-lg:hidden">
+        <div className="grad-dusk on-ink sticky top-0 flex h-dvh flex-col justify-between gap-8 overflow-hidden p-10 text-white xl:p-14">
           <div className="dots-light absolute inset-0 opacity-50" aria-hidden />
           <Mark
             size={420}

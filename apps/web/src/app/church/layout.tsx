@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MemberButton } from '@/components/account-links';
 import type { CSSProperties, ReactNode } from 'react';
-import { buttonClass } from '@churchconnect/ui';
 import { Mark } from '@/components/logo';
 import { ScrollFx } from '@/components/scroll-fx';
 import { env } from '@/config/env';
@@ -57,7 +57,7 @@ export default async function ChurchLayout({ children }: { children: ReactNode }
       />
       <ScrollFx />
       <header className="sticky top-0 z-40 bg-page/95 backdrop-blur">
-        <div className="mx-auto max-w-[84rem] px-3 py-2 sm:px-6">
+        <div className="wide py-2">
           <div className="flex items-center justify-between gap-4">
             <Link href="/church" className="flex min-h-11 min-w-0 items-center gap-3">
               {church.logoId ? (
@@ -67,9 +67,7 @@ export default async function ChurchLayout({ children }: { children: ReactNode }
               )}
               <span className="text-lg font-bold tracking-tight sm:text-xl">{church.name}</span>
             </Link>
-            <Link href="/login" className={buttonClass('primary', 'shrink-0')}>
-              Member sign in
-            </Link>
+            <MemberButton />
           </div>
           <nav
             aria-label="Church"
@@ -84,8 +82,8 @@ export default async function ChurchLayout({ children }: { children: ReactNode }
         </div>
       </header>
       <main id="main">{children}</main>
-      <footer className="on-ink px-2 pt-4 pb-2 sm:px-4 sm:pb-4">
-        <div className="mx-auto max-w-[84rem] bg-[#0a0b0e] p-6 text-white sm:p-12">
+      <footer className="on-ink pt-1">
+        <div className="wide bg-[#0a0b0e] py-10 text-white sm:py-12">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
               <p className="text-3xl font-medium">{church.name}</p>

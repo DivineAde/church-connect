@@ -384,7 +384,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="main" className="w-full min-w-0 flex-1 p-4 sm:p-6 xl:p-8">
-          <div className="mx-auto max-w-[80rem]">
+          <div>
             {me.data ? (
               children
             ) : (

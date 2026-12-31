@@ -30,6 +30,7 @@ docker compose up -d
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
+pnpm db:demo   # optional: made-up members, visitors, events and requests to explore with
 pnpm dev
 ```
 

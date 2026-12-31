@@ -4,10 +4,11 @@ import { Button } from '@churchconnect/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from '@/lib/api';
 import { AuthForm } from './auth-form';
 import { fields, schemas } from './schemas';
+import { useMe } from './use-me';
 
 const link =
   'inline-flex min-h-11 items-center text-sm font-medium text-brand underline-offset-4 hover:underline';
@@ -28,6 +29,19 @@ function useHashToken() {
   );
 }
 
+/** Someone already signed in has no use for these forms, so they go to their dashboard. */
+function useSkipWhenSignedIn() {
+  const router = useRouter();
+  const signedIn = Boolean(useMe().data);
+  useEffect(() => {
+    if (!signedIn) return;
+    // Return to a check-in that was interrupted by signing in.
+    const next = sessionStorage.getItem('next');
+    sessionStorage.removeItem('next');
+    router.replace(next?.startsWith('/check-in#') ? next : '/dashboard');
+  }, [signedIn, router]);
+}
+
 function Screen({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
     <div className="grid gap-6">
@@ -41,8 +55,8 @@ function Screen({ title, intro, children }: { title: string; intro: string; chil
 }
 
 export function LoginScreen() {
-  const router = useRouter();
   const client = useQueryClient();
+  useSkipWhenSignedIn();
   return (
     <Screen title="Sign in" intro="Welcome back. Use the email you registered with.">
       <AuthForm
@@ -51,13 +65,8 @@ export function LoginScreen() {
         action="Sign in"
         pending="Signing in"
         submit={(v) => post('/auth/login', v)}
-        onDone={() => {
-          client.clear();
-          // Return to a check-in that was interrupted by signing in.
-          const next = sessionStorage.getItem('next');
-          sessionStorage.removeItem('next');
-          router.replace(next?.startsWith('/check-in#') ? next : '/dashboard');
-        }}
+        // Asking who is signed in again moves the person on, through the hook above.
+        onDone={() => void client.resetQueries()}
       />
       <p className="flex flex-wrap justify-between gap-x-4 border-t border-line pt-4">
         <Link href="/forgot-password" className={link}>
@@ -72,6 +81,7 @@ export function LoginScreen() {
 }
 
 export function RegisterScreen() {
+  useSkipWhenSignedIn();
   const [sent, setSent] = useState('');
   return (
     <Screen

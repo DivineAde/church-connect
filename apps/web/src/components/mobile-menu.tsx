@@ -3,16 +3,27 @@
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useRef } from 'react';
+import { useMe } from '@/features/auth/use-me';
 import { Logo } from './logo';
 
 export function MobileMenu({
   icon,
   links,
+  withAccount,
 }: {
   icon: ReactNode;
   links: (readonly [string, string])[];
+  /** Ends the list with sign-in links, or the dashboard for someone signed in. */
+  withAccount?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const signedIn = Boolean(useMe().data);
+  const account = signedIn
+    ? ([['/dashboard', 'Open dashboard']] as const)
+    : ([
+        ['/login', 'Sign in'],
+        ['/register', 'Create an account'],
+      ] as const);
   const button = 'grid size-11 cursor-pointer place-items-center';
   return (
     <>
@@ -41,7 +52,7 @@ export function MobileMenu({
           </button>
         </div>
         <nav aria-label="Menu" className="mt-6 grid">
-          {links.map(([href, label]) => (
+          {[...links, ...(withAccount ? account : [])].map(([href, label]) => (
             <Link
               key={href}
               href={href}
