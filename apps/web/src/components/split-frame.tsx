@@ -1,6 +1,7 @@
 import { ArrowLeft, Check } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ThemeToggle } from './theme-toggle';
 import { Logo, Mark } from './logo';
 
 /** Sign-in and public forms: the story on the left, the form on the right. */
@@ -11,12 +12,12 @@ export function SplitFrame({
   children,
 }: {
   title: string;
-  text: string;
-  points: string[];
+  text?: string;
+  points?: string[];
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-2">
+    <div className="site-theme min-h-dvh bg-bg lg:grid lg:grid-cols-2">
       <aside className="max-lg:hidden">
         <div className="grad-dusk on-ink sticky top-0 flex h-dvh flex-col justify-between gap-8 overflow-hidden p-10 text-white xl:p-14">
           <div className="dots-light absolute inset-0 opacity-50" aria-hidden />
@@ -31,7 +32,8 @@ export function SplitFrame({
             <p className="max-w-md text-4xl leading-[1.12] font-medium tracking-tight xl:text-5xl">
               {title}
             </p>
-            <p className="max-w-md leading-relaxed text-white/85">{text}</p>
+            {text && <p className="max-w-md leading-relaxed text-white/85">{text}</p>}
+            {points && (
             <ul className="grid gap-2">
               {points.map((point) => (
                 <li
@@ -45,6 +47,7 @@ export function SplitFrame({
                 </li>
               ))}
             </ul>
+            )}
           </div>
         </div>
       </aside>
@@ -53,6 +56,8 @@ export function SplitFrame({
           <Link href="/" className="inline-flex min-h-11 items-center lg:invisible">
             <Logo />
           </Link>
+          <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link
             href="/"
             className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted hover:text-ink"
@@ -60,6 +65,7 @@ export function SplitFrame({
             <ArrowLeft className="size-4" aria-hidden />
             Home
           </Link>
+          </div>
         </header>
         <main id="main" className="enter m-auto w-full max-w-md py-10">
           {children}

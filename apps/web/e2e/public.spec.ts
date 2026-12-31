@@ -3,6 +3,11 @@ import { check } from './support';
 
 const PAGES = [
   '/',
+  '/about',
+  '/modules',
+  '/roles',
+  '/security',
+  '/questions',
   '/privacy',
   '/terms',
   '/church',

@@ -1,17 +1,22 @@
+import { buttonClass } from '@churchconnect/ui';
 import { ArrowUp, Menu } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { HeaderAccount } from './account-links';
+import { FooterWordmark } from './footer-wordmark';
+import { JoinLink } from './account-links';
+import { HeaderShell } from './header-shell';
 import { Logo } from './logo';
 import { MobileMenu } from './mobile-menu';
+import { ThemeToggle } from './theme-toggle';
 import { ScrollFx } from './scroll-fx';
 
 const LINKS = [
-  ['/#about', 'About'],
-  ['/#modules', 'Modules'],
-  ['/#roles', 'Roles'],
-  ['/#security', 'Security'],
-  ['/#questions', 'Questions'],
+  ['/about', 'About'],
+  ['/modules', 'Modules'],
+  ['/roles', 'Roles'],
+  ['/security', 'Security'],
+  ['/questions', 'Questions'],
 ] as const;
 
 const foot = 'inline-flex min-h-11 items-center text-white/85 hover:text-white hover:underline';
@@ -19,9 +24,9 @@ const foot = 'inline-flex min-h-11 items-center text-white/85 hover:text-white h
 /** Header and footer of the ChurchConnect product pages. */
 export function SiteFrame({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="site-theme">
       <ScrollFx />
-      <header className="sticky top-0 z-40 bg-page/90 backdrop-blur">
+      <HeaderShell>
         <div className="wide flex items-center justify-between gap-4 py-3">
           <Link
             href="/"
@@ -32,7 +37,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           </Link>
           <nav
             aria-label="Main"
-            className="flex bg-bg px-2 shadow-soft max-lg:hidden rounded-btn p-1"
+            className="flex max-lg:hidden rounded-btn p-1"
           >
             {LINKS.map(([href, label]) => (
               <Link
@@ -45,24 +50,30 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <HeaderAccount />
             <MobileMenu icon={<Menu className="size-5" />} links={[...LINKS]} withAccount />
           </div>
         </div>
-      </header>
+      </HeaderShell>
       {children}
       <footer className="on-ink pt-1">
         <div className="relative overflow-hidden bg-[#0a0b0e] text-white">
-          <div className="dots-light absolute inset-0 opacity-40" aria-hidden />
-          <div className="wide relative grid gap-10 py-10 sm:py-12 md:grid-cols-[2fr_1fr_1fr_1fr]">
-            <div className="grid content-start gap-4">
+          <div className="wide relative flex flex-wrap items-center justify-between gap-6 border-b border-white/15 py-12">
+            <p className="max-w-xl text-3xl leading-tight font-medium tracking-tight sm:text-5xl">
+              Keep every member and guest in view.
+            </p>
+            <JoinLink className={buttonClass('light')} />
+          </div>
+          <div className="wide relative grid gap-10 py-10 sm:py-12 grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr]">
+            <div className="col-span-2 grid content-start gap-4 md:col-span-1">
               <Logo className="text-3xl" size={44} />
               <p className="max-w-xs text-white/75">
                 Church management software for parishes, built in Lagos.
               </p>
             </div>
             {[
-              ['Product', LINKS.slice(0, 3)],
+              ['Product', LINKS],
               [
                 'For your church',
                 [
@@ -92,6 +103,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               </div>
             ))}
           </div>
+          <FooterWordmark />
           <div className="wide relative flex flex-wrap items-center justify-between gap-3 border-t border-white/15 py-4">
             <p className="text-sm text-white/70">© {new Date().getFullYear()} ChurchConnect</p>
             <a href="#" className={`${foot} gap-2 text-sm`}>
@@ -100,6 +112,6 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

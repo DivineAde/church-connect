@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+import { PasswordField } from './password-field';
 import { resetCsrf } from '@/lib/api';
 
 interface FieldSpec {
@@ -58,14 +59,17 @@ export function AuthForm({ schema, fields, submit, action, pending, onDone }: Pr
           {mutation.data}
         </p>
       )}
-      {fields.map((f) => (
-        <Field
-          key={f.name}
-          {...f}
-          {...form.register(f.name)}
-          error={form.formState.errors[f.name]?.message}
-        />
-      ))}
+      {fields.map((f) => {
+        const Input = f.type === 'password' ? PasswordField : Field;
+        return (
+          <Input
+            key={f.name}
+            {...f}
+            {...form.register(f.name)}
+            error={form.formState.errors[f.name]?.message}
+          />
+        );
+      })}
       <Button type="submit" disabled={mutation.isPending}>
         {mutation.isPending ? pending : action}
       </Button>

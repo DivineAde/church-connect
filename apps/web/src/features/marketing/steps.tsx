@@ -3,6 +3,7 @@
 import { buttonClass } from '@churchconnect/ui';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { JoinLink } from '@/components/account-links';
+import { motion } from 'framer-motion';
 import { useState } from 'react';
 
 const STEPS = [
@@ -30,7 +31,12 @@ const STEPS = [
 
 export function Steps() {
   const [step, setStep] = useState(0);
-  const current = STEPS[step]!;
+  const [dir, setDir] = useState(0);
+  const n = STEPS.length;
+  const move = (by: number) => {
+    setDir(by);
+    setStep((step + by + n) % n);
+  };
   const arrow =
     'grid h-11 w-16 cursor-pointer place-items-center bg-white text-ink transition hover:bg-surface rounded-btn';
   return (
@@ -51,7 +57,7 @@ export function Steps() {
             type="button"
             aria-label="Previous step"
             className={arrow}
-            onClick={() => setStep((step + STEPS.length - 1) % STEPS.length)}
+            onClick={() => move(-1)}
           >
             <ArrowLeft className="size-5" />
           </button>
@@ -59,35 +65,43 @@ export function Steps() {
             type="button"
             aria-label="Next step"
             className={arrow}
-            onClick={() => setStep((step + 1) % STEPS.length)}
+            onClick={() => move(1)}
           >
             <ArrowRight className="size-5" />
           </button>
         </div>
       </div>
-      <div data-reveal className="relative pr-6">
-        <div className="absolute inset-y-8 right-0 w-6 bg-white/40 rounded-r-card" aria-hidden />
-        <div className="absolute inset-y-4 right-3 w-6 bg-white/65 rounded-r-card" aria-hidden />
-        <div className="relative grid min-h-[26rem] content-start gap-6 bg-white p-6 sm:p-10 rounded-card">
-          <div className="flex gap-1.5" aria-hidden>
-            {STEPS.map((s, i) => (
-              <span
-                key={s.title}
-                className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-brand' : 'bg-line'}`}
-              />
-            ))}
-          </div>
-          <div key={step} aria-live="polite" className="enter grid gap-5">
-            <p className="text-sm font-medium">
-              Step {step + 1} of {STEPS.length}
-            </p>
-            <h3 className="text-2xl font-medium sm:text-3xl">
-              {current.title} <span className="text-muted">{current.rest}</span>
-            </h3>
-            <p className="max-w-md leading-relaxed text-muted">{current.text}</p>
-          </div>
-          <JoinLink className={buttonClass('primary', 'mt-auto justify-self-start')} />
-        </div>
+      <div className="relative grid pt-12" aria-live="polite">
+        {STEPS.map((card, i) => {
+          const depth = (i - step + n) % n;
+          // The card that changes ends of the pile swings out to the side as it goes.
+          const shuffled = (dir === 1 && depth === n - 1) || (dir === -1 && depth === 0);
+          return (
+            <motion.article
+              key={card.title}
+              inert={depth !== 0}
+              initial={false}
+              animate={{
+                x: shuffled ? ['0%', `${-62 * dir}%`, '0%'] : '0%',
+                rotate: shuffled ? [0, -9 * dir, 0] : depth % 2 ? depth * 1.5 : -depth,
+                y: depth * -14,
+                scale: 1 - depth * 0.05,
+                zIndex: n - depth,
+              }}
+              transition={{ duration: 0.6, ease: [0.3, 0.7, 0.2, 1], zIndex: { delay: shuffled ? 0.28 : 0, duration: 0 } }}
+              className="col-start-1 row-start-1 flex min-h-[26rem] flex-col gap-5 rounded-card border border-line bg-white p-6 text-ink shadow-lift sm:p-10"
+            >
+              <p className="text-sm font-medium">
+                Step {i + 1} of {n}
+              </p>
+              <h3 className="text-2xl font-medium sm:text-3xl">
+                {card.title} <span className="text-muted">{card.rest}</span>
+              </h3>
+              <p className="max-w-md leading-relaxed text-muted">{card.text}</p>
+              <JoinLink className={buttonClass('primary', 'mt-auto self-start')} />
+            </motion.article>
+          );
+        })}
       </div>
     </div>
   );

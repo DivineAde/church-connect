@@ -1,6 +1,6 @@
 'use client';
 
-import { buttonClass, cn } from '@churchconnect/ui';
+import { buttonClass } from '@churchconnect/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useMe } from '@/features/auth/use-me';
@@ -18,8 +18,7 @@ export function JoinLink({ className, children }: { className: string; children?
 /** The buttons at the top right of the product pages. */
 export function HeaderAccount() {
   const me = useMe();
-  // Hidden until the answer is known, so the wrong buttons never flash up.
-  const wait = me.isPending && 'invisible';
+  // Sign in shows straight away and gives way to the dashboard once a session is confirmed.
   if (me.data) {
     return (
       <Link href="/dashboard" className={buttonClass('primary', 'max-sm:hidden')}>
@@ -29,10 +28,10 @@ export function HeaderAccount() {
   }
   return (
     <>
-      <Link href="/login" className={buttonClass('ghost', cn('max-sm:hidden', wait))}>
+      <Link href="/login" className={buttonClass('ghost', 'max-sm:hidden')}>
         Sign in
       </Link>
-      <Link href="/register" className={buttonClass('primary', cn('max-sm:hidden', wait))}>
+      <Link href="/register" className={buttonClass('primary', 'max-sm:hidden')}>
         Create an account
       </Link>
     </>

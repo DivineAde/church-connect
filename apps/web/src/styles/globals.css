@@ -225,3 +225,50 @@ h3 {
 .wide {
   padding-inline: max(1.25rem, calc((100% - 80rem) / 2));
 }
+
+/* Dark theme for the website and account pages. The dashboard does not use .site-theme. */
+.site-theme {
+  background: var(--page);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .site-theme {
+  color-scheme: dark;
+  --page: #07080c;
+  --bg: #10121a;
+  --surface: #1a1d28;
+  --ink: #f1f2f6;
+  --muted: #a7adbd;
+  --brand: #99a2ff;
+  --line: #282c3a;
+  --line-strong: #6b7286;
+  --danger: #ff8d85;
+  --danger-soft: #35191a;
+  --ok: #68d3a0;
+  --ok-soft: #122b20;
+}
+/* White cards stay light in the dark theme, so their text keeps its contrast. */
+@layer components {
+  :root[data-theme='dark'] .site-theme :where(.bg-white, .bg-white\/95) {
+    --ink: #0c0e14;
+    --muted: #575d6b;
+    --brand: #343ab5;
+    --surface: #f6f7f9;
+    --line: #e4e6eb;
+    color: var(--ink);
+  }
+}
+/* Dark chips and buttons keep white text. */
+:root[data-theme='dark'] .site-theme .bg-ink {
+  background-color: #2b3040;
+}
+:root[data-theme='dark'] .site-theme .btn-ink {
+  border: 1px solid #4a5064;
+}
+
+/* In CSS, so it also undoes what the server rendered. */
+@media (prefers-reduced-motion: reduce), print {
+  .section-motion {
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
