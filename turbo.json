@@ -12,7 +12,10 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "lint": { "dependsOn": ["^build", "db:generate"] },
-    "typecheck": { "dependsOn": ["^build", "db:generate"] },
+    "typecheck": {
+      "dependsOn": ["^build", "db:generate"],
+      "env": ["NEXT_PUBLIC_*", "API_ORIGIN", "PROXY_SECRET"]
+    },
     "test": { "dependsOn": ["^build", "db:generate"] },
     "test:e2e": {
       "dependsOn": ["^build", "db:generate"],

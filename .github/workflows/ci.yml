@@ -29,7 +29,7 @@ jobs:
       CSRF_SECRET: ci-only-csrf-secret-never-use-in-production
       # The same shape as production: the browser reaches the API through the web app.
       NEXT_PUBLIC_API_URL: /api/v1
-      API_ORIGIN: ${{ vars.API_ORIGIN }}
+      API_ORIGIN: http://localhost:4000
       PROXY_SECRET: ci-only-proxy-secret-of-at-least-32-characters
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       SEED_ADMIN_EMAIL: admin@ci.test
