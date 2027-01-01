@@ -61,12 +61,7 @@ export function Steps() {
           >
             <ArrowLeft className="size-5" />
           </button>
-          <button
-            type="button"
-            aria-label="Next step"
-            className={arrow}
-            onClick={() => move(1)}
-          >
+          <button type="button" aria-label="Next step" className={arrow} onClick={() => move(1)}>
             <ArrowRight className="size-5" />
           </button>
         </div>
@@ -88,7 +83,11 @@ export function Steps() {
                 scale: 1 - depth * 0.05,
                 zIndex: n - depth,
               }}
-              transition={{ duration: 0.6, ease: [0.3, 0.7, 0.2, 1], zIndex: { delay: shuffled ? 0.28 : 0, duration: 0 } }}
+              transition={{
+                duration: 0.6,
+                ease: [0.3, 0.7, 0.2, 1],
+                zIndex: { delay: shuffled ? 0.28 : 0, duration: 0 },
+              }}
               className="col-start-1 row-start-1 flex min-h-[26rem] flex-col gap-5 rounded-card border border-line bg-white p-6 text-ink shadow-lift sm:p-10"
             >
               <p className="text-sm font-medium">

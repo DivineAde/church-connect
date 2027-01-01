@@ -35,10 +35,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           >
             <Logo />
           </Link>
-          <nav
-            aria-label="Main"
-            className="flex max-lg:hidden rounded-btn p-1"
-          >
+          <nav aria-label="Main" className="flex max-lg:hidden rounded-btn p-1">
             {LINKS.map(([href, label]) => (
               <Link
                 key={href}

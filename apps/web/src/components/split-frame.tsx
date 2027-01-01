@@ -34,19 +34,19 @@ export function SplitFrame({
             </p>
             {text && <p className="max-w-md leading-relaxed text-white/85">{text}</p>}
             {points && (
-            <ul className="grid gap-2">
-              {points.map((point) => (
-                <li
-                  key={point}
-                  className="flex items-center gap-3 border border-white/20 bg-white/10 p-3 backdrop-blur rounded-card"
-                >
-                  <span className="grid size-7 shrink-0 place-items-center bg-white text-brand rounded-tile">
-                    <Check className="size-4" aria-hidden />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
+              <ul className="grid gap-2">
+                {points.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-center gap-3 border border-white/20 bg-white/10 p-3 backdrop-blur rounded-card"
+                  >
+                    <span className="grid size-7 shrink-0 place-items-center bg-white text-brand rounded-tile">
+                      <Check className="size-4" aria-hidden />
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </div>
@@ -57,14 +57,14 @@ export function SplitFrame({
             <Logo />
           </Link>
           <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted hover:text-ink"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Home
-          </Link>
+            <ThemeToggle />
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted hover:text-ink"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Home
+            </Link>
           </div>
         </header>
         <main id="main" className="enter m-auto w-full max-w-md py-10">

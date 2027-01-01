@@ -38,7 +38,13 @@ export function MobileMenu({
   const button = 'grid size-11 cursor-pointer place-items-center';
   return (
     <>
-      <button type="button" aria-label="Open menu" aria-expanded={open} className={`${button} lg:hidden`} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        aria-label="Open menu"
+        aria-expanded={open}
+        className={`${button} lg:hidden`}
+        onClick={() => setOpen(true)}
+      >
         {icon}
       </button>
       <dialog
@@ -62,14 +68,32 @@ export function MobileMenu({
               >
                 <div className="flex items-center justify-between">
                   <Logo />
-                  <button type="button" aria-label="Close menu" className={button} onClick={() => setOpen(false)}>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    className={button}
+                    onClick={() => setOpen(false)}
+                  >
                     <X className="size-6" aria-hidden />
                   </button>
                 </div>
-                <motion.nav aria-label="Menu" initial="hide" animate="show" transition={{ staggerChildren: 0.06, delayChildren: 0.18 }} className="grid">
+                <motion.nav
+                  aria-label="Menu"
+                  initial="hide"
+                  animate="show"
+                  transition={{ staggerChildren: 0.06, delayChildren: 0.18 }}
+                  className="grid"
+                >
                   {links.map(([href, label]) => (
-                    <motion.div key={href} variants={{ hide: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0 } }}>
-                      <Link href={href} onClick={() => setOpen(false)} className="flex min-h-16 items-center justify-between border-b border-line text-3xl font-medium tracking-tight">
+                    <motion.div
+                      key={href}
+                      variants={{ hide: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0 } }}
+                    >
+                      <Link
+                        href={href}
+                        onClick={() => setOpen(false)}
+                        className="flex min-h-16 items-center justify-between border-b border-line text-3xl font-medium tracking-tight"
+                      >
                         {label}
                         <ArrowUpRight className="size-6 text-muted" aria-hidden />
                       </Link>
@@ -77,9 +101,22 @@ export function MobileMenu({
                   ))}
                 </motion.nav>
                 {withAccount && (
-                  <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="mt-auto grid gap-2">
+                  <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.45 }}
+                    className="mt-auto grid gap-2"
+                  >
                     {account.map(([href, label], i) => (
-                      <Link key={href} href={href} onClick={() => setOpen(false)} className={buttonClass(i === account.length - 1 ? 'primary' : 'secondary', 'justify-center')}>
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={() => setOpen(false)}
+                        className={buttonClass(
+                          i === account.length - 1 ? 'primary' : 'secondary',
+                          'justify-center',
+                        )}
+                      >
                         {label}
                       </Link>
                     ))}

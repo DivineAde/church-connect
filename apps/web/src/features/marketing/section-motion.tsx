@@ -1,18 +1,26 @@
 'use client';
 
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { type ReactNode, useRef } from 'react';
+import { motion } from 'framer-motion';
+import type { ReactNode } from 'react';
 
-/** Each section opens out from an inset, rounded sheet as it is scrolled into view. */
+/** Each section opens out from an inset, rounded sheet the first time it is seen, then stays put. */
 export function SectionMotion({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 60%'] });
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-  const y = useTransform(p, [0, 1], [70, 0]);
-  const clipPath = useTransform(p, [0, 1], ['inset(0% 5% 0% 5% round 48px)', 'inset(0% 0% 0% 0% round 0px)']);
   return (
-    <div ref={ref}>
-      <motion.div className="section-motion" style={{ y, clipPath }}>{children}</motion.div>
-    </div>
+    <motion.div
+      initial="closed"
+      whileInView="open"
+      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+    >
+      <motion.div
+        className="section-motion"
+        variants={{
+          closed: { y: 48, clipPath: 'inset(0% 4% 0% 4% round 48px)' },
+          open: { y: 0, clipPath: 'inset(0% 0% 0% 0% round 0px)' },
+        }}
+        transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
+      >
+        {children}
+      </motion.div>
+    </motion.div>
   );
 }

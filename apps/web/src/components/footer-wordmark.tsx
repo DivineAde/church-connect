@@ -1,20 +1,19 @@
 'use client';
 
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
-/** The platform name, filled with the stained-glass image, which drifts as you scroll. */
+/** The platform name, filled with the stained-glass image. It rises into place once. */
 export function FooterWordmark() {
-  const ref = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const position = useTransform(scrollYProgress, [0, 1], ['50% 0%', '50% 100%']);
-  const y = useTransform(scrollYProgress, [0, 1], ['40%', '0%']);
   return (
-    <div ref={ref} aria-hidden className="relative overflow-hidden select-none">
+    <div aria-hidden className="relative overflow-hidden select-none">
       <motion.p
-        className="bg-cover bg-clip-text text-center text-[13.5vw] leading-[1.05] font-bold tracking-[-0.05em] whitespace-nowrap text-transparent"
-        style={{ backgroundImage: 'url(/stained-glass.svg)', backgroundPosition: position, y: still ? 0 : y }}
+        className="bg-cover bg-center bg-clip-text text-center text-[13.5vw] leading-[1.05] font-bold tracking-[-0.05em] whitespace-nowrap text-transparent"
+        style={{ backgroundImage: 'url(/stained-glass.svg)' }}
+        initial={still ? false : { y: '40%' }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
       >
         ChurchConnect
       </motion.p>

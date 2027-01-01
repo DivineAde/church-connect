@@ -42,7 +42,9 @@ export function Questions() {
       <section id="questions" className="py-1">
         <div className="wide grid gap-10 bg-bg py-16 sm:py-24 lg:grid-cols-[2fr_3fr]">
           <div className="grid content-start justify-items-start gap-6 lg:sticky lg:top-28 lg:self-start">
-            <h2 className="text-4xl leading-[1.05] font-medium sm:text-6xl">Questions churches ask</h2>
+            <h2 className="text-4xl leading-[1.05] font-medium sm:text-6xl">
+              Questions churches ask
+            </h2>
             <p className="max-w-xs text-muted">Read how your information is handled.</p>
             <Link href="/privacy" className={buttonClass()}>
               Privacy notice
@@ -52,19 +54,47 @@ export function Questions() {
             {QUESTIONS.map(([question, answer], i) => {
               const on = open === i;
               return (
-                <div key={question} className={cn('overflow-hidden rounded-card transition-colors duration-300', on ? 'grad-dusk on-ink text-white' : 'bg-surface')}>
+                <div
+                  key={question}
+                  className={cn(
+                    'overflow-hidden rounded-card transition-colors duration-300',
+                    on ? 'grad-dusk on-ink text-white' : 'bg-surface',
+                  )}
+                >
                   <h3>
-                    <button type="button" id={`q${i}`} aria-expanded={on} aria-controls={`a${i}`} onClick={() => setOpen(on ? -1 : i)} className="flex min-h-20 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-lg font-medium sm:px-7 sm:text-xl">
+                    <button
+                      type="button"
+                      id={`q${i}`}
+                      aria-expanded={on}
+                      aria-controls={`a${i}`}
+                      onClick={() => setOpen(on ? -1 : i)}
+                      className="flex min-h-20 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left text-lg font-medium sm:px-7 sm:text-xl"
+                    >
                       {question}
-                      <motion.span animate={{ rotate: on ? 135 : 0 }} transition={{ duration: 0.35, ease }} className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink">
+                      <motion.span
+                        animate={{ rotate: on ? 135 : 0 }}
+                        transition={{ duration: 0.35, ease }}
+                        className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink"
+                      >
                         <Plus className="size-5" aria-hidden />
                       </motion.span>
                     </button>
                   </h3>
                   <AnimatePresence initial={false}>
                     {on && (
-                      <motion.div id={`a${i}`} role="region" aria-labelledby={`q${i}`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
-                        <p className="max-w-xl px-5 pb-6 leading-relaxed text-white/85 sm:px-7">{answer}</p>
+                      <motion.div
+                        id={`a${i}`}
+                        role="region"
+                        aria-labelledby={`q${i}`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.4, ease }}
+                        className="overflow-hidden"
+                      >
+                        <p className="max-w-xl px-5 pb-6 leading-relaxed text-white/85 sm:px-7">
+                          {answer}
+                        </p>
                       </motion.div>
                     )}
                   </AnimatePresence>

@@ -11,7 +11,12 @@ export function HeaderShell({ children }: { children: ReactNode }) {
   useEffect(() => setScrolled(window.scrollY > 12), []);
   useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 12));
   return (
-    <header className={cn('sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300', scrolled ? 'bg-page/70 shadow-soft backdrop-blur-xl' : 'bg-transparent')}>
+    <header
+      className={cn(
+        'sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300',
+        scrolled ? 'bg-page/70 shadow-soft backdrop-blur-xl' : 'bg-transparent',
+      )}
+    >
       {children}
     </header>
   );

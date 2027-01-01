@@ -22,7 +22,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Sets the saved theme before the first paint, so the page does not flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}",
+            __html:
+              "try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}",
           }}
         />
         <link rel="preconnect" href="https://api.fontshare.com" />
