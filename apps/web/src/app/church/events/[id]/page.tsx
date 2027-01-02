@@ -1,3 +1,4 @@
+import { ArrowLeft, CalendarDays, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -24,30 +25,51 @@ export default async function ChurchEvent({ params }: Props) {
   if (!site) return null;
   if (!event) notFound();
   return (
-    <article className="grid gap-2 py-1 lg:grid-cols-[3fr_2fr]">
-      <div className="grid content-start gap-6 bg-bg p-6 sm:p-12">
-        {event.imageId && (
-          <img
-            src={publicFile(event.imageId)}
-            alt=""
-            className="w-full rounded-card object-cover"
-          />
-        )}
-        <h1 className="text-4xl font-medium sm:text-6xl">{event.title}</h1>
-        <p className="max-w-prose leading-relaxed whitespace-pre-line">{event.description}</p>
+    <article>
+      <div className="on-ink relative overflow-hidden bg-brand text-white">
+        <div className="dots-light absolute inset-0 opacity-60" aria-hidden />
+        <div className="wide enter relative grid gap-4 py-14 sm:py-20">
+          <Link
+            href="/church/events"
+            className="inline-flex min-h-11 items-center gap-2 justify-self-start text-white/85 hover:underline"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            All events
+          </Link>
+          <h1 className="max-w-4xl text-4xl font-medium sm:text-6xl">{event.title}</h1>
+          <p className="text-lg text-white/90">{when(event.startsAt)}</p>
+        </div>
       </div>
-      <div className="grid content-start gap-4 self-start bg-bg p-6 sm:p-8 lg:sticky lg:top-32">
-        <div className="grid gap-1 bg-surface p-4 rounded-control">
-          <p className="text-sm text-muted">When</p>
-          <p className="text-lg font-medium">{when(event.startsAt)}</p>
+      <div className="grid gap-2 py-2 lg:grid-cols-[3fr_2fr]">
+        <div className="grid content-start gap-6 bg-bg p-6 sm:p-12">
+          {event.imageId && (
+            <img
+              src={publicFile(event.imageId)}
+              alt=""
+              className="w-full rounded-card object-cover"
+            />
+          )}
+          <p className="max-w-prose text-lg leading-relaxed whitespace-pre-line">
+            {event.description}
+          </p>
         </div>
-        <div className="grid gap-1 bg-surface p-4 rounded-control">
-          <p className="text-sm text-muted">Where</p>
-          <p className="text-lg font-medium">{event.location}</p>
+        <div className="grid content-start gap-4 self-start bg-bg p-6 sm:p-8 lg:sticky lg:top-36">
+          {[
+            { icon: CalendarDays, label: 'When', value: when(event.startsAt) },
+            { icon: MapPin, label: 'Where', value: event.location },
+          ].map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex gap-3 rounded-control bg-surface p-4">
+              <Icon className="size-5 shrink-0 text-brand" aria-hidden />
+              <div>
+                <p className="text-sm text-muted">{label}</p>
+                <p className="text-lg font-medium">{value}</p>
+              </div>
+            </div>
+          ))}
+          <Link href="/dashboard/events" className={`${primaryLink} justify-center`}>
+            Sign in to register
+          </Link>
         </div>
-        <Link href="/dashboard/events" className={`${primaryLink} justify-center`}>
-          Sign in to register
-        </Link>
       </div>
     </article>
   );

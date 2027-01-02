@@ -1,13 +1,27 @@
+import { ArrowRight, HandHeart, Heart, MessagesSquare, Sunrise } from 'lucide-react';
 import Link from 'next/link';
 import { churchSite } from '@/features/church/data';
-import { HeroArt } from '@/features/church/hero-art';
+import { Window } from '@/features/church/art';
 import { available, quietLink, SectionBody, SECTIONS } from '@/features/church/sections';
+
+const PATHS = [
+  { href: '/visit', icon: Sunrise, title: 'I am new', text: 'Tell us you are coming.' },
+  { href: '/pray', icon: Heart, title: 'Pray with me', text: 'Send a request in confidence.' },
+  {
+    href: '/church/counselling',
+    icon: MessagesSquare,
+    title: 'Talk to someone',
+    text: 'Ask for counselling.',
+  },
+  { href: '/help', icon: HandHeart, title: 'I need help', text: 'Tell us privately.' },
+];
 
 export default async function ChurchHome() {
   const site = await churchSite();
   if (!site) return null;
   const { church, announcements } = site;
   const shown = available(site);
+  const service = site.content.find((c) => c.kind === 'SERVICE');
   const order = (['services', 'about', 'events', 'sermons', 'outreach', 'contact'] as const).filter(
     (s) => shown.includes(s),
   );
@@ -38,11 +52,40 @@ export default async function ChurchHome() {
               </Link>
             </div>
           </div>
-          <div className="relative">
-            <HeroArt />
+          <div className="enter relative mx-auto w-full max-w-sm pb-8 max-md:hidden">
+            <Window className="h-[26rem] w-full shadow-lift" />
+            {service && (
+              <div className="absolute bottom-0 -left-6 max-w-[85%] rounded-card bg-bg p-4 text-ink shadow-lift">
+                <p className="text-sm text-muted">Join us</p>
+                <p className="text-lg font-medium">{service.title}</p>
+                {service.subtitle && <p className="font-medium text-brand">{service.subtitle}</p>}
+              </div>
+            )}
           </div>
         </div>
       </section>
+
+      <nav aria-label="How can we help" className="wide bg-bg py-8">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {PATHS.map(({ href, icon: Icon, title, text }) => (
+            <li key={href} className="grid">
+              <Link
+                href={href}
+                className="group grid content-start gap-3 rounded-card border border-line p-5 transition hover:-translate-y-1 hover:bg-surface hover:shadow-lift"
+              >
+                <span className="flex items-center justify-between">
+                  <span className="grid size-12 place-items-center rounded-tile bg-brand text-white">
+                    <Icon className="size-6" aria-hidden />
+                  </span>
+                  <ArrowRight className="size-5 transition group-hover:translate-x-1" aria-hidden />
+                </span>
+                <span className="text-xl font-medium">{title}</span>
+                <span className="text-sm text-muted">{text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {announcements.length > 0 && (
         <section aria-labelledby="news" className="wide bg-bg py-10 sm:py-12">

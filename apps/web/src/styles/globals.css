@@ -272,3 +272,34 @@ h3 {
     clip-path: none !important;
   }
 }
+
+/* A slim scrollbar for side menus. A faint thumb that darkens while the menu is in use.
+   Chrome and Safari ignore these parts once scrollbar-width or scrollbar-color is set,
+   so the standard properties are kept for Firefox alone. */
+.nav-scroll {
+  overscroll-behavior: contain;
+}
+@media (hover: hover) {
+  .nav-scroll::-webkit-scrollbar {
+    width: 10px;
+  }
+  .nav-scroll::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--muted) 25%, transparent) padding-box;
+  }
+  .nav-scroll:hover::-webkit-scrollbar-thumb,
+  .nav-scroll:focus-within::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--muted) 55%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .nav-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--muted) 25%, transparent) transparent;
+    }
+    .nav-scroll:hover,
+    .nav-scroll:focus-within {
+      scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent;
+    }
+  }
+}

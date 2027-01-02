@@ -4,9 +4,10 @@ import { MemberButton } from '@/components/account-links';
 import type { CSSProperties, ReactNode } from 'react';
 import { Mark } from '@/components/logo';
 import { ScrollFx } from '@/components/scroll-fx';
+import { ChurchNav } from '@/features/church/nav';
 import { env } from '@/config/env';
 import { churchSite, publicFile } from '@/features/church/data';
-import { available, SECTIONS } from '@/features/church/sections';
+import { available, primaryLink, SECTIONS } from '@/features/church/sections';
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await churchSite();
@@ -20,9 +21,26 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const link =
-  'inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-medium hover:bg-surface rounded-btn';
 const foot = 'inline-flex min-h-11 items-center text-white/85 hover:text-white hover:underline';
+
+const FOOTER = [
+  [
+    'Come and see',
+    [
+      ['/visit', 'First visit'],
+      ['/pray', 'Prayer'],
+      ['/help', 'Get help'],
+    ],
+  ],
+  [
+    'Members',
+    [
+      ['/dashboard', 'Member area'],
+      ['/privacy', 'Privacy'],
+      ['/terms', 'Terms'],
+    ],
+  ],
+] as const;
 
 export default async function ChurchLayout({ children }: { children: ReactNode }) {
   const site = await churchSite();
@@ -67,41 +85,46 @@ export default async function ChurchLayout({ children }: { children: ReactNode }
               )}
               <span className="text-lg font-bold tracking-tight sm:text-xl">{church.name}</span>
             </Link>
-            <MemberButton />
-          </div>
-          <nav
-            aria-label="Church"
-            className="mt-2 flex overflow-x-auto bg-bg shadow-soft rounded-btn p-1"
-          >
-            {available(site).map((s) => (
-              <Link key={s} href={`/church/${s}`} className={link}>
-                {SECTIONS[s]}
+            <div className="flex shrink-0 items-center gap-2">
+              <Link href="/visit" className={`${primaryLink} max-sm:hidden`}>
+                Plan a visit
               </Link>
-            ))}
-          </nav>
+              <MemberButton />
+            </div>
+          </div>
+          <ChurchNav
+            items={available(site).map((s) => ({ href: `/church/${s}`, label: SECTIONS[s] }))}
+          />
         </div>
       </header>
       <main id="main">{children}</main>
       <footer className="on-ink pt-1">
         <div className="wide bg-[#0a0b0e] py-10 text-white sm:py-12">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
+          <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
+            <div className="grid content-start gap-2">
               <p className="text-3xl font-medium">{church.name}</p>
-              {church.address && <p className="mt-2 text-white/75">{church.address}</p>}
+              {church.address && <p className="max-w-sm text-white/75">{church.address}</p>}
+              {church.phone && (
+                <a href={`tel:${church.phone}`} className={foot}>
+                  {church.phone}
+                </a>
+              )}
+              {church.email && (
+                <a href={`mailto:${church.email}`} className={`${foot} break-all`}>
+                  {church.email}
+                </a>
+              )}
             </div>
-            <div className="flex flex-wrap gap-x-6">
-              {[
-                ['/visit', 'First visit'],
-                ['/pray', 'Prayer'],
-                ['/help', 'Get help'],
-                ['/privacy', 'Privacy'],
-                ['/terms', 'Terms'],
-              ].map(([href, label]) => (
-                <Link key={href} href={href!} className={foot}>
-                  {label}
-                </Link>
-              ))}
-            </div>
+            {FOOTER.map(([title, links]) => (
+              <nav key={title} aria-label={title} className="grid content-start">
+                <p className="mb-1 text-sm text-white/60">{title}</p>
+                {links.map(([href, label]) => (
+                  <Link key={href} href={href} className={foot}>
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            ))}
           </div>
           <p className="mt-8 border-t border-white/15 pt-4 text-sm text-white/70">
             Website by ChurchConnect

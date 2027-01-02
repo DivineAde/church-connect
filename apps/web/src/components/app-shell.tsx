@@ -243,7 +243,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </p>
       </div>
-      <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto p-2">
+      <nav aria-label="Main" className="nav-scroll min-h-0 flex-1 overflow-y-auto p-2">
         {groups.map(([group, items]) => (
           <div key={group} className="mb-1">
             <p className={cn('px-3 py-1 text-xs text-muted', mini && 'sr-only')}>{group}</p>

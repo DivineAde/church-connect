@@ -59,3 +59,12 @@ export const when = (value: string) =>
     timeStyle: 'short',
     timeZone: 'Africa/Lagos',
   }).format(new Date(value));
+
+/** The pieces of an event date, for a calendar tile. */
+export function day(value: string) {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-NG', { ...options, timeZone: 'Africa/Lagos' }).format(
+      new Date(value),
+    );
+  return { date: part({ day: 'numeric' }), month: part({ month: 'short' }) };
+}

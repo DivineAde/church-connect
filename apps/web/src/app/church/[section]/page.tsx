@@ -19,11 +19,12 @@ export default async function ChurchSection({ params }: Props) {
   if (!available(site).includes(section as Section)) notFound();
   return (
     <div className="grid gap-2 py-1">
-      <div className="relative overflow-hidden bg-bg px-5 py-16 text-center">
-        <div className="dots absolute inset-0" aria-hidden />
-        <h1 className="headline enter relative text-4xl font-medium sm:text-6xl">
+      <div className="on-ink relative overflow-hidden bg-brand px-5 py-16 text-center text-white sm:py-24">
+        <div className="dots-light absolute inset-0 opacity-60" aria-hidden />
+        <h1 className="enter relative text-4xl font-medium sm:text-6xl">
           {SECTIONS[section as Section]}
         </h1>
+        <p className="relative mt-3 text-white/85">{site.church.name}</p>
       </div>
       <div className="wide grid min-h-64 content-start gap-8 bg-bg py-10 sm:py-12">
         <SectionBody site={site} section={section as Section} level="h2" />
