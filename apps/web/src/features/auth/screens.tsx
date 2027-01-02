@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react
 import { api } from '@/lib/api';
 import { AuthForm } from './auth-form';
 import { ResendVerification } from './resend-verification';
+import { SpamHint } from './spam-hint';
 import { fields, schemas } from './schemas';
 import { useMe } from './use-me';
 
@@ -109,6 +110,7 @@ export function RegisterScreen() {
           <p role="status" className="leading-relaxed">
             {sent} We sent it to <strong className="break-all">{email}</strong>.
           </p>
+          <SpamHint />
           <ResendVerification email={email} />
           <Button variant="ghost" type="button" onClick={() => setSent('')}>
             Wrong email? Start again
@@ -142,6 +144,7 @@ export function RegisterScreen() {
 }
 
 export function ForgotScreen() {
+  const [sent, setSent] = useState(false);
   return (
     <Screen title="Forgot your password?" intro="Enter your email and we will send a reset link.">
       <AuthForm
@@ -149,8 +152,14 @@ export function ForgotScreen() {
         fields={[fields.email]}
         action="Send reset link"
         pending="Sending"
-        submit={(v) => post('/auth/forgot-password', v)}
+        submit={async (v) => {
+          setSent(false);
+          const message = await post('/auth/forgot-password', v);
+          setSent(true);
+          return message;
+        }}
       />
+      {sent && <SpamHint />}
       <Link href="/login" className={link}>
         Back to sign in
       </Link>
@@ -186,6 +195,7 @@ export function ResetScreen() {
 
 export function VerifyScreen() {
   const token = useHashToken();
+  const [resent, setResent] = useState(false);
   // A button, not an automatic call: mail scanners that open links must not use up the token.
   const verify = useMutation({ mutationFn: () => post('/auth/verify-email', { token }) });
   return (
@@ -210,9 +220,14 @@ export function VerifyScreen() {
           fields={[fields.email]}
           action="Send a new link"
           pending="Sending"
-          submit={(v) => post('/auth/resend-verification', v)}
+          submit={async (v) => {
+            const message = await post('/auth/resend-verification', v);
+            setResent(true);
+            return message;
+          }}
         />
       )}
+      {resent && <SpamHint />}
       <Link href="/login" className={link}>
         Go to sign in
       </Link>
