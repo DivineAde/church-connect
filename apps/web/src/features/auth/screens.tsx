@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiError } from '@churchconnect/api-client';
 import { Button } from '@churchconnect/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -7,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from '@/lib/api';
 import { AuthForm } from './auth-form';
+import { ResendVerification } from './resend-verification';
 import { fields, schemas } from './schemas';
 import { useMe } from './use-me';
 
@@ -56,6 +58,7 @@ function Screen({ title, intro, children }: { title: string; intro: string; chil
 
 export function LoginScreen() {
   const client = useQueryClient();
+  const [unverified, setUnverified] = useState('');
   useSkipWhenSignedIn();
   return (
     <Screen title="Sign in" intro="Welcome back. Use the email you registered with.">
@@ -64,10 +67,22 @@ export function LoginScreen() {
         fields={[fields.email, fields.password]}
         action="Sign in"
         pending="Signing in"
-        submit={(v) => post('/auth/login', v)}
+        submit={async (v) => {
+          setUnverified('');
+          try {
+            return await post('/auth/login', v);
+          } catch (error) {
+            // Only said once the password is right, so it gives nothing away to a stranger.
+            if (error instanceof ApiError && /verify your email/i.test(error.message)) {
+              setUnverified(v.email!);
+            }
+            throw error;
+          }
+        }}
         // Asking who is signed in again moves the person on, through the hook above.
         onDone={() => void client.resetQueries()}
       />
+      {unverified && <ResendVerification key={unverified} email={unverified} wait={false} />}
       <p className="flex flex-wrap justify-between gap-x-4 border-t border-line pt-4">
         <Link href="/forgot-password" className={link}>
           Forgot your password?
@@ -83,22 +98,32 @@ export function LoginScreen() {
 export function RegisterScreen() {
   useSkipWhenSignedIn();
   const [sent, setSent] = useState('');
+  const [email, setEmail] = useState('');
   return (
     <Screen
       title={sent ? 'Check your email' : 'Create an account'}
       intro={sent ? 'One more step.' : 'It takes a minute. We will email you a link to confirm.'}
     >
       {sent ? (
-        <p role="status" className="leading-relaxed">
-          {sent}
-        </p>
+        <>
+          <p role="status" className="leading-relaxed">
+            {sent} We sent it to <strong className="break-all">{email}</strong>.
+          </p>
+          <ResendVerification email={email} />
+          <Button variant="ghost" type="button" onClick={() => setSent('')}>
+            Wrong email? Start again
+          </Button>
+        </>
       ) : (
         <AuthForm
           schema={schemas.register}
           fields={[fields.name, fields.email, fields.newPassword]}
           action="Create account"
           pending="Creating account"
-          submit={(v) => post('/auth/register', v)}
+          submit={(v) => {
+            setEmail(v.email!);
+            return post('/auth/register', v);
+          }}
           onDone={setSent}
         />
       )}

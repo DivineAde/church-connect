@@ -25,6 +25,11 @@ const ROTATION_GRACE_MS = 10_000;
 export const hashPassword = (password: string) => argon2.hash(password, { type: argon2.argon2id });
 import { ensureMemberRecord } from '../members/account-link';
 
+const RESEND_COOLDOWN_MS = 60_000;
+const DAY_MS = 24 * 60 * 60_000;
+/** Includes the one sent at registration. */
+const DAILY_VERIFY_EMAILS = 5;
+
 @Injectable()
 export class AuthService {
   // Verified against when the email is unknown, so timing does not reveal who has an account.
@@ -42,10 +47,19 @@ export class AuthService {
     const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
 
     if (existing) {
-      // Same response either way; the owner of the address is told by email.
+      // Same response either way; the owner of the address is told by email, but not repeatedly.
+      const subject = 'You already have a ChurchConnect account';
+      const recent = await this.prisma.emailDelivery.findFirst({
+        where: {
+          to: existing.email,
+          subject,
+          createdAt: { gt: new Date(Date.now() - RESEND_COOLDOWN_MS) },
+        },
+      });
+      if (recent) return;
       await this.mail.queue(this.prisma, {
         to: existing.email,
-        subject: 'You already have a ChurchConnect account',
+        subject,
         body: `Someone tried to register with this email. Sign in, or reset your password:\n${this.link('/forgot-password')}`,
       });
       return;
@@ -72,7 +86,23 @@ export class AuthService {
   async resendVerification(email: string) {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.emailVerifiedAt) return;
-    await this.prisma.$transaction((tx) => this.sendVerification(tx, user));
+    await this.prisma.$transaction(async (tx) => {
+      // Requests for one account take turns, so parallel clicks cannot slip past the limit.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+      const sent = await tx.accountToken.findMany({
+        where: {
+          userId: user.id,
+          type: 'EMAIL_VERIFY',
+          createdAt: { gt: new Date(Date.now() - DAY_MS) },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      });
+      const tooSoon = sent[0] && Date.now() - sent[0].createdAt.getTime() < RESEND_COOLDOWN_MS;
+      // Nothing is reported back: a different answer would reveal which addresses have accounts.
+      if (tooSoon || sent.length >= DAILY_VERIFY_EMAILS) return;
+      await this.sendVerification(tx, user);
+    });
   }
 
   async verifyEmail(token: string) {

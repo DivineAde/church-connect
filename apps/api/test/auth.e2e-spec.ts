@@ -94,6 +94,31 @@ describe('Authentication and permissions', () => {
     expect(me.body.data.roles).toEqual(['MEMBER']);
   });
 
+  it('resends the verification email, but not too soon or too often', async () => {
+    const to = `slow-${run}@example.com`;
+    const b = await browser();
+    await b.post('/auth/register', { email: to, name: 'Test Person', password }).expect(201);
+    const sent = () => prisma.emailDelivery.count({ where: { to } });
+    const wait = () =>
+      prisma.accountToken.updateMany({
+        where: { user: { email: to } },
+        data: { createdAt: new Date(Date.now() - 61_000) },
+      });
+    const resend = async () => {
+      const again = await browser();
+      await again.post('/auth/resend-verification', { email: to }).expect(200);
+    };
+
+    await resend(); // within the first minute
+    expect(await sent()).toBe(1);
+    for (let i = 0; i < 6; i++) {
+      await wait();
+      await resend();
+    }
+    expect(await sent()).toBe(5);
+    await b.post('/auth/verify-email', { token: await emailedToken(to) }).expect(200);
+  });
+
   it('puts a verified newcomer on the register as pending, or links the record staff made', async () => {
     const fresh = `fresh-${run}@example.com`;
     await signUp(fresh);
@@ -173,7 +198,7 @@ describe('Authentication and permissions', () => {
     const target = await prisma.user.findUniqueOrThrow({ where: { email } });
 
     const list = await admin.agent.get(`/api/v1/users?search=${run}`).expect(200);
-    expect(list.body.meta.total).toBe(4);
+    expect(list.body.meta.total).toBe(5);
     await admin.put(`/users/${target.id}/roles`, { roles: ['USHER'] }).expect(200);
     await admin.put(`/users/${target.id}/roles`, { roles: ['SUPER_ADMIN'] }).expect(403);
     await admin.put(`/users/${target.id}/roles`, { roles: ['WELFARE_OFFICER'] }).expect(403);
